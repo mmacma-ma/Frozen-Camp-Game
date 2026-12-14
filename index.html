@@ -240,7 +240,7 @@ const GR=[
 const CT=[
  {x0:8.8,y0:5,x1:9.8,y1:8,pad:[8,6.5],cash:[8,9.2],qy:6.5,gw:[11.7,7.4],gy:[5.25,9.75],need:''},
  {x0:8.8,y0:24,x1:9.8,y1:27,pad:[8,25.5],cash:[8,27.1],qy:25.5,gw:[11.7,25.8],gy:[23.4,27.95],need:'counter2'}];
-const SV=[{c:0,g:[0,1]},{c:1,g:[1,2,3]},{c:0,g:[1,0]},{c:1,g:[3,2]}],GH=[[9.7,4.9],[9.05,33.3]];
+const serverSpawn=[0,1,1,3],grillWait=GR.map(()=>0),GH=[[9.7,4.9],[9.05,33.3]];
 const BOAT=[-3.3,5.2];
 const SLED=[1,9],PAYDAY_INIT=30;
 const BINS=[[2.6,9.8,12],[1.2,18.8,20],[1.2,26.6,28],[7.6,34.4,36]];
@@ -690,8 +690,8 @@ function fly(t,a,b,d=.24,h=.9){flies.push({t,a,b,d,h,k:0})}
 const stackPt=()=>[G.px,G.py,1+G.stack.length*.15];
 function burst(x,y){const cs=['#ff6a2c','#ffd23f','#3fae52','#4f86c6','#e85a9a','#fff'];for(let i=0;i<40;i++){const a=Math.random()*7,v=1.5+Math.random()*2.5;parts.push({x,y,z:.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:3+Math.random()*4,c:cs[i%6],t:0,r:Math.random()*6})}}
 const HDEF=[['runner','run',0],['runner2','run',1],['runner3','run',2],['runner4','run',3],['server','srv',0],['server2','srv',1],['server3','srv',2],['server4','srv',3],['guard','grd',0],['tower','grd',1]];
-function mkH(kind,a){const sv=kind==='srv'?SV[a]:SV[0],x=kind==='run'?SRC[a].x+1:kind==='srv'?GR[sv.g[0]].out[0]:GH[a][0],y=kind==='run'?SRC[a].y+1:kind==='srv'?GR[sv.g[0]].out[1]+1:GH[a][1];return {kind,a,x,y,stack:[],st:'get',t:0,w:0,face:-1,ph:0,mv:false,gi:sv.g[0]}}
-function rebuildHelpers(){help=HDEF.filter(h=>has(h[0])).map(h=>mkH(h[1],h[2]));for(const k of ['run','srv','grd'])for(let j=0;j<(G.hire[k]||0);j++)help.push(mkFlex(k,j))}
+function mkH(kind,a){const gi=kind==='srv'?serverSpawn[a]:0,x=kind==='run'?SRC[a].x+1:kind==='srv'?GR[gi].out[0]:GH[a][0],y=kind==='run'?SRC[a].y+1:kind==='srv'?GR[gi].out[1]+1:GH[a][1];return {kind,a,x,y,stack:[],st:'get',t:0,w:0,face:-1,ph:0,mv:false,gi}}
+function rebuildHelpers(){grillWait.fill(0);help=HDEF.filter(h=>has(h[0])).map(h=>mkH(h[1],h[2]));for(const k of ['run','srv','grd'])for(let j=0;j<(G.hire[k]||0);j++)help.push(mkFlex(k,j))}
 function unlock(p){
  G.un[p.id]=1;G.lp.build++;delete G.paid[p.id];pops[p.id]=0;burst(p.x,p.y);toast(p.n+'!');
  const h=HDEF.find(d=>d[0]===p.id);if(h)help.push(mkH(h[1],h[2]));
@@ -772,8 +772,7 @@ function planServers(dt){
  // Cargo already in hand takes priority over any new trip.
  for(const h of active){
   if(!h.stack.length)continue;
-  if(h.a>=0)h.ck=SV[h.a].c;
-  else if(!room[h.ck]&&room[1-h.ck]>0)h.ck=1-h.ck;
+  if(!room[h.ck]&&room[1-h.ck]>0)h.ck=1-h.ck;
   h.drop=Math.min(room[h.ck],h.stack.length);
   room[h.ck]-=h.drop;
  }
@@ -791,23 +790,27 @@ function planServers(dt){
   h.claim=false;
   if(!h.stack.length)h.retry=.45;
  }
+ // Only unclaimed fish age. A busy nearby grill must not monopolize the crew.
+ for(let i=0;i<GR.length;i++)grillWait[i]=grOn(i)&&stock[i]>0?grillWait[i]+dt:0;
  for(const h of active){
   if(h.claim||h.stack.length||h.retry>0)continue;
-  const route=h.a>=0?SV[h.a]:null;
-  let score=-Infinity,source=-1,dest=-1;
-  for(const i of route?route.g:[0,1,2,3]){
+  let longest=0,score=-Infinity,source=-1,dest=-1;
+  for(let i=0;i<GR.length;i++){
    if(!grOn(i)||!stock[i])continue;
    const [x,y]=GR[i].out;
+   const overdue=grillWait[i]>=10?grillWait[i]:0;
    for(let k=0;k<CT.length;k++){
-    if(!room[k]||(route&&route.c!==k))continue;
+    if(!room[k])continue;
     const [cx,cy]=CT[k].pad;
     const trip=Math.hypot(h.x-x,h.y-y)+Math.hypot(x-cx,y-cy);
     const load=Math.min(stock[i],room[k],hcap());
     const value=load/(trip+2)*(room[k]===30?2:1);
-    if(value>score){score=value;source=i;dest=k}
+    if(overdue>longest||(overdue===longest&&value>score)){
+     longest=overdue;score=value;source=i;dest=k;
+    }
    }
   }
-  if(source>=0)reserve(h,source,dest);
+  if(source>=0&&reserve(h,source,dest))grillWait[source]=0;
  }
 }
 function serveTrip(h,dt,sp){
