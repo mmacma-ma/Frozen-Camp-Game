@@ -78,7 +78,7 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 @media(min-width:800px){#game:has(#scene:not([hidden])) #camera{top:67px;bottom:auto}}
 </style>
 <div id="steer" hidden style="position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:2;pointer-events:none;background:#101b24c9;color:white;font:500 clamp(11px,2.8vw,14px) system-ui;white-space:nowrap;padding:10px 16px;border-radius:6px"></div>
-<canvas id="scene"  hidden></canvas><button id="camera" aria-label="Switch view">3D view</button>
+<canvas id="scene"  hidden></canvas><button id="camera" aria-label="Switch view">Explorer</button>
 <canvas id="cv" tabindex="0" aria-label="Fish camp. Drag anywhere, or use the arrow keys, to walk."></canvas>
 <div class="hud">
  <div class="hrow">
@@ -139,7 +139,7 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 <section class="sheet" id="lvS" hidden aria-label="Level goals"><h2><span id="lvT">Level 1</span><button class="x" data-close="lvS" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2><div id="lvL"></div></section>
 <section class="sheet" id="hireS" hidden aria-label="Hire workers"><h2>Hire workers<button class="x" data-close="hireS" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2><p class="note">Build helpers on the map for permanent staff with no wages. Extra hires draw pay every 30 seconds from both counters, then your wallet. If funds run short they stop until you can cover the next payday.</p><p class="note" id="wageL"></p><div id="hireL"></div></section>
 <section class="sheet" id="menu" hidden aria-label="Menu"><h2>Frozen Fish Camp<button class="x" id="menuX" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2>
- <p class="note">Tap 3D view or press V to cycle through Explorer, Aerial and Classic. In Explorer drag on the left to walk and on the right to look, or use WASD and Q/E.</p>
+ <p class="note">Tap the camera button or press V to cycle through Classic, Explorer and Aerial. In Explorer drag on the left to walk and on the right to look, or use WASD and Q/E.</p>
  <ol class="steps"><li><i>1</i>Walk onto a dock to grab fresh fish.</li><li><i>2</i>Drop them on a grill’s left spot, then pick up the cooked fish on the right.</li><li><i>3</i>Stock the counter. Visitors buy the fish and leave cash.</li><li><i>4</i>Stand on a build spot to spend cash. Upgrade docks and grills on the spots next to them to keep up with busy crowds.</li><li><i>5</i>Carrying something you can’t use? Walk onto a trash bin to drop it.</li><li class="r"><i>!</i>Serve visitors before their patience bar runs out. Angry visitors fill the mood bar, and when it’s full they riot.</li><li><i>6</i>Tap the Lv button to see your level goals, and the Hire button to hire as many runners, servers and guards as you like. Hired workers are paid wages every 30 seconds.</li><li class="r"><i>!</i>Watch for events: rush hours, VIP visitors, polar bear raids, blizzards and grill fires. Handle them well for big cash rewards.</li><li class="r"><i>!</i>Rioters steal fish and cash and knock over grills. Run into them to chase them off, then stand next to a broken grill to fix it.</li></ol>
  <p class="note" id="savest">Progress is saved on this device.</p>
  <div class="acts"><button class="btn alt" id="sound">Sound off</button><button class="btn alt" id="reset">Start a new camp</button></div>
@@ -951,6 +951,7 @@ function update(dt){
  const m=Math.min(1,Math.hypot(jx,jy));
  if(m>.12){
   const L=Math.hypot(jx,jy),nx=jx/L,ny=jy/L;let wx=(nx/.866+ny/.5)/2,wy=(ny/.5-nx/.866)/2;walkAngle=Math.atan2(nx,-ny);
+  if(!mode)walkAngle=Math.atan2(wx,-wy)+Math.PI/4;
   if(mode){const a=mode===1?yaw:-Math.PI/4;wx=Math.cos(a)*nx-Math.sin(a)*ny;wy=Math.sin(a)*nx+Math.cos(a)*ny}
   const l=Math.hypot(wx,wy);
   G.px+=wx/l*spd()*m*dt;G.py+=wy/l*spd()*m*dt;pl.mv=true;pl.ph+=dt*10;if(Math.abs(nx)>.2)pl.face=nx<0?-1:1;
@@ -1307,12 +1308,12 @@ let mode=0,world=null,yaw=-.48,pitch=.198,look=null,walkAngle=0;
 const viewNames=['Classic','Explorer','Aerial'];
 function switchView(next,silent=false){
  try{
-  if(next&&!world)world=makeWorld(window.THREE);
- }catch(err){console.warn(err);toast('3D needs WebGL. Keeping the classic view.',1);next=0}
+  if(!world)world=makeWorld(window.THREE);
+ }catch(err){console.warn(err);toast('WebGL unavailable · Using the lightweight view.',1);next=0}
  if(!silent){try{localStorage.setItem(KEY+'-view',String(next))}catch{}}
  mode=next;$('steer').hidden=true;controlHint();look=null;joy.on=false;joy.dx=joy.dy=0;walkAngle=0;
- $('scene').hidden=!mode;
- $('camera').textContent=['3D view','Aerial','Classic'][mode];
+ $('scene').hidden=!world;
+ $('camera').textContent=['Explorer','Aerial','Classic'][mode];
  $('camera').title='Current view · '+viewNames[mode]+' (V to switch)';
  $('hint').hidden=!!G.moved||!!mode;
  if(!silent)toast(mode===1?'Left to walk · Right to look · Q/E to turn':viewNames[mode]+' view');
@@ -1334,7 +1335,9 @@ addEventListener('blur',()=>{look=null;turn.KeyQ=turn.KeyE=false});
 function makeWorld(B){
  const renderer=new B.WebGLRenderer({canvas:$('scene'),antialias:true,alpha:false});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=B.PCFSoftShadowMap;
- const scene=new B.Scene(),cam=new B.PerspectiveCamera(59,1,.08,105);
+ const scene=new B.Scene(),perspective=new B.PerspectiveCamera(59,1,.08,105);
+ const classic=new B.OrthographicCamera(-1,1,1,-1,.1,105);
+ let cam=perspective;
  const sun=new B.DirectionalLight(0xffe2b6,2.25),skyLight=new B.HemisphereLight(0xd2e8ff,0x9aabc5,1.8);
  scene.add(sun,sun.target,skyLight);
  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
@@ -1451,6 +1454,14 @@ function makeWorld(B){
   for(const angle of [a,a+1.57])put(forest,x,h*.48,z,h*(.43+random()*.22),h,1,color.setRGB(b,b,b).getHex(),angle);
  }
  upload(forest);
+ const classicTrees=new B.InstancedMesh(forest.geometry,forest.material,forest.count/2);
+ classicTrees.frustumCulled=false;scene.add(classicTrees);
+ for(let i=0;i<forest.count;i+=2){
+  forest.getMatrixAt(i,scratch.matrix);scratch.matrix.decompose(scratch.position,scratch.quaternion,scratch.scale);
+  scratch.rotation.set(0,Math.PI/4,0);scratch.updateMatrix();classicTrees.setMatrixAt(i/2,scratch.matrix);
+  forest.getColorAt(i,color);classicTrees.setColorAt(i/2,color);
+ }
+ upload(classicTrees);
  const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=128;
  const hc=haloCanvas.getContext('2d'),gradient=hc.createRadialGradient(64,64,0,64,64,64);
  gradient.addColorStop(0,'#fff');gradient.addColorStop(.23,'rgba(255,212,128,.44)');gradient.addColorStop(1,'rgba(255,150,56,0)');
@@ -1760,7 +1771,13 @@ function makeWorld(B){
    const r=CT[i],z=r.qy;
    for(let j=0;j<5;j++)box(9.3,.1+j*.175,z,.94,.166,2.8,j%2?wood:'#ac7247');
    box(9.3,.935,z,1.1,.122,3,bark);
-   if(!between(9.3,z)){for(const dz of [-1.36,1.36])log(9.3,1.32,z+dz,.07,2.64,.07,bark);
+   if(mode===0){
+    for(const dz of [-1.33,1.33]){
+     box(9.3,.98,z+dz,1.14,.09,.064,wood);
+     lantern(9.63,1.15,z+dz);
+    }
+    for(let j=0;j<4;j++)box(9.62,1.015,z-.7+j*.42,.25,.028,.37,'#c69659');
+   }else if(!between(9.3,z)){for(const dz of [-1.36,1.36])log(9.3,1.32,z+dz,.07,2.64,.07,bark);
    for(const side of [-1,1]){
     box(9.3+side*.425,2.49,z,1,.104,3.4,'#994a35',0,-side*.42);
     box(9.3+side*.425,2.58,z,1,.088,3.43,snow,0,-side*.42);
@@ -1770,7 +1787,7 @@ function makeWorld(B){
   }
   for(const p of [...avail(),...rpads()]){
    const near=Math.hypot(p.x-G.px,p.y-G.py)<1.55;
-   pad([p.x,p.y],p.n+' $'+fmt(p.p-(G.paid[p.id]||0)),p.ic==='expand'?'#d5a332':'#745142',near?3:0);
+   pad([p.x,p.y],(mode===0&&W<600&&!near?'':p.n+' ')+'$'+fmt(p.p-(G.paid[p.id]||0)),p.ic==='expand'?'#d5a332':'#745142',near?3:0);
   }
   for(const q of BINS)if(q[2]<=Ymax()){log(q[0]-.44,.38,q[1]-.44,.29,.76,.29,iron);pad(q,'Trash','#697586')}
   for(const p of PADS)if(has(p.id)){
@@ -1791,7 +1808,7 @@ function makeWorld(B){
     for(let j=0;j<5;j++)box(u,.104+j*.18,z,.86,.17,.84,j%2?wood:'#ac7247');
     box(u,.966,z,1.04,.12,1.02,bark);
     for(const du of [-.389,.389])for(const dz of [-.38,.38])log(u+du,.96,z+dz,.053,1.92,.053,bark);
-    if(!between(u,z)||Math.abs((u-G.px)*Math.cos(yaw)+(z-G.py)*Math.sin(yaw))>.61){
+    if(!between(u,z)||mode===1&&Math.abs((u-G.px)*Math.cos(yaw)+(z-G.py)*Math.sin(yaw))>.61){
      for(const side of [-1,1]){
       box(u+side*.303,1.93,z,.69,.09,1.29,id==='tea'?'#ac4736':'#2c6165',0,-side*.34);
       box(u+side*.303,2,z,.7,.072,1.31,snow,0,-side*.34);
@@ -1813,7 +1830,7 @@ function makeWorld(B){
   person3(G.px,G.py,mode===1?yaw+walkAngle:walkAngle-.785,'#b43726',pl.mv,pl.ph,true,G.stack);
   for(const h of help)person3(h.x,h.y,h.face*1.57,h.kind==='run'?'#167765':h.kind==='srv'?'#df762d':'#334c80',h.mv,h.ph,false,h.stack);
   for(const q of cust){
-   if(between(q.x,q.y))continue;person3(q.x,q.y,q.face*1.57,q.coat,q.mv,q.ph);
+   if(mode===1&&between(q.x,q.y))continue;person3(q.x,q.y,q.face*1.57,q.coat,q.mv,q.ph);
    if(q.st==='q'&&q.x<13)tag(q.x,2.15,q.y,(q.vip?'VIP ':q.critic?'Critic ':'')+(q.want-q.got)+' fish',q.pat/q.pm<.3?'#af392a':'#144c4d',1);
   }
   for(const r of riots)if(r.wait<=0){person3(r.x,r.y,0,'#8e2c29',true,T*9);tag(r.x,2.2,r.y,'Riot!','#b12a21',3)}
@@ -1841,15 +1858,19 @@ function makeWorld(B){
   for(let y=headY-5;y<headY+(mode===1?150:75);y+=18)rects.push([W/2,y,mode===1?85:50]);
   function label(t,u,v,bg,force=false){
    g.font='600 13px system-ui';const w=g.measureText(t).width+16;
-   if(!force&&Math.abs(u-W/2)<(w+80)/2&&v>=headY-22&&v<headY+130)v=headY-54;
+   if(!force&&mode!==0&&Math.abs(u-W/2)<(w+80)/2&&v>=headY-22&&v<headY+130)v=headY-54;
+   if(mode===0&&u>2&&u<W-2)u=clamp(u,w/2+4,W-w/2-4);
    if(!force&&(u<w/2||u>W-w/2||v<116||v>H-74||rects.some(([x,y,r])=>Math.abs(x-u)<(w+r)/2+4&&Math.abs(y-v)<26)))return;
    u=clamp(u,w/2+4,W-w/2-4);rects.push([u,v,w]);
    rr(u-w/2,v-11,w,23,5,force?'#624626ed':'#101c24c7');g.fillStyle='white';g.textAlign='center';g.textBaseline='middle';g.fillText(t,u,v+1);
   }
   let gd=guide();
-  if(!gd&&mode===1){
+  if(!gd&&mode!==2){
    const near=[...avail(),...rpads()].find(p=>Math.hypot(G.px-p.x,G.py-p.y)<1.55);
-   if(near)label(near.n+' $'+fmt(near.p-(G.paid[near.id]||0)),W/2,H-119,'#593823ef',true);
+   if(near){
+    label(near.n+' $'+fmt(near.p-(G.paid[near.id]||0)),W/2,H-119,'#593823ef',true);
+    if(mode===0&&g.measureText(near.d).width<W-30)label(near.d,W/2,H-145,'#101c24c7',true);
+   }
   }
   if(gd){
    const [[x,z],name,bad]=gd;
@@ -1861,6 +1882,12 @@ function makeWorld(B){
     const d=Math.atan2(x-G.px,G.py-z)-a;
     const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(d*4/Math.PI)%8+8)%8];
     label(arrow+' '+name,W/2,H-116,bad?'#b83022':'#b34b16',true);
+   }else if(mode===0){
+    const pt=vec.set(x,.04,z).project(cam),tx=(1+pt.x)*W/2,ty=(1-pt.y)*H/2;
+    const y0=ty-36-(RMQ.matches?0:Math.sin(T*4)*3);
+    g.fillStyle=bad?'#af392a':'#c2762b';g.strokeStyle='#fff';g.lineWidth=2;
+    g.beginPath();g.moveTo(tx-8,y0+16);g.lineTo(tx+8,y0+16);g.lineTo(tx,y0+26);g.closePath();g.fill();g.stroke();
+    label(name,tx,y0,bad?'#af392a':'#624626ed',true);
    }else label('◇ '+name,u,Math.min(v-22,headY-81),bad?'#b83022':'#b34b16',true);
   }
   if(G.stack.length)label((G.stack[0]==='f'?'Raw ':'Cooked ')+G.stack.length+'/'+cap(),W/2,H-86,'#152739ed',true);
@@ -1874,6 +1901,10 @@ function makeWorld(B){
   if(joy.on){circ(joy.x0,joy.y0,50,'#17213455');circ(joy.x0+joy.dx*45,joy.y0+joy.dy*45,20,'#ffffffe0')}
  }
  function between(x,z){
+  if(mode===0){
+   const dx=x-G.px,dz=z-G.py;
+   return dx+dz>0&&dx+dz<5.6&&Math.abs(dx-dz)<1.95;
+  }
   if(mode!==1)return false;
   const dx=x-G.px,dz=z-G.py;
   const behind=dz*Math.cos(yaw)-dx*Math.sin(yaw);
@@ -1884,10 +1915,20 @@ function makeWorld(B){
   const dim=[W,H,DPR].join('/');
   if(size!==dim){
    renderer.setPixelRatio(Math.min(DPR,1.5));renderer.setSize(W,H,false);
-   cam.aspect=W/H;size=dim;
+   perspective.aspect=W/H;size=dim;
   }
   const x=G.px,z=G.py;
-  if(mode===1){
+  cam=mode===0?classic:perspective;
+  if(mode===0){
+   // Constant-size isometric projection with the original 2:1 tile diagonals.
+   const scale=Math.min(W/13.4,H/12.4,98);
+   const halfW=W/(2*scale),halfH=H/(2*scale);
+   classic.left=-halfW;classic.right=halfW;
+   classic.top=halfH*1.18;classic.bottom=-halfH*.82;
+   const d=Math.max(22,halfH*1.85+6),offset=d*Math.sqrt(3/8);
+   classic.position.set(x+offset,d*.5,z+offset);
+   classic.lookAt(x,0,z);
+  }else if(mode===1){
    const d=cam.aspect<.78?4.36:4.01;
    cam.fov=cam.aspect<.78?71:58;
    cam.position.set(x-d*Math.sin(yaw)*Math.cos(pitch),1.2+d*Math.sin(pitch),z+d*Math.cos(yaw)*Math.cos(pitch));
@@ -1903,9 +1944,10 @@ function makeWorld(B){
   clock.value=T;
   sun.intensity=2.43-k*2.11;skyLight.intensity=1.66-k*.72;
   skyLight.color.setRGB(.67-.49*k,.8-.51*k,1);
+  forest.visible=mode!==0;classicTrees.visible=mode===0;
   forest.material.color.setRGB(1.07-.91*k,1.05-.79*k,1-.57*k);
   scene.fog.color.setRGB(.64-.54*k,.79-.65*k,.94-.62*k);
-  scene.fog.density=ev.type==='blizzard'?.085:.026;
+  scene.fog.density=mode===0?(ev.type==='blizzard'?.026:.006):ev.type==='blizzard'?.085:.026;
   sun.position.set(x-13,9,z-9);sun.target.position.set(x,0,z);
   for(const fx of fireSprites)fx.glow.visible=fx.tongue.visible=false;
   snowflakes.visible=!RMQ.matches;snowflakes.position.set(x,0,z);
@@ -1989,7 +2031,12 @@ let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(W){if($('dec').hidden&&$('lvO').hidden&&$('journal').hidden&&$('ov').hidden)update(dt);
- if(mode){try{world()}catch(err){console.error(err);switchView(0);render()}}else render();
+ if(world){
+  try{world()}catch(err){
+   console.error(err);world=null;mode=0;$('scene').hidden=true;$('camera').textContent='Explorer';
+   toast('3D interrupted · Using lightweight view',1);render();
+  }
+ }else render();
  hud();if(G.lh&&!G.lhs&&$('ov').hidden)$('ov').hidden=false}
  requestAnimationFrame(frame);
 }
@@ -2003,7 +2050,7 @@ function start(d){
  addEventListener('pagehide',save);
  if(location.protocol==='file:')window.__fc={dem:()=>[soldR,kcap(),demand(),cust.filter(c=>c.st==='q').length],get G(){return G},set:(x,y)=>{G.px=x;G.py=y},cust:()=>cust,help:()=>help,riots:()=>riots,riot,load:d=>{G=norm(d);reset()},ev:()=>ev,bear:()=>bear,gulls:()=>gulls,levelCheck,lvProg,hire,fire,payday,wages,unpaid:()=>unpaid,start:t=>{evT=0;lastEv='';const o=Math.random;Math.random=()=>0;try{startEvent()}finally{Math.random=o}if(t&&ev.type!==t){ev={type:null};}},force:t=>{lastEv='';ev={type:null};const o=Math.random;let tries=0;while(ev.type!==t&&tries<80){ev={type:null};bear=null;gulls=[];$('dec').hidden=true;startEvent();tries++}}};
  if(window.arcticAssets&&window.THREE){
-  let view=1;
+  let view=0;
   try{const saved=localStorage.getItem(KEY+'-view');if(['0','1','2'].includes(saved))view=Number(saved)}catch{}
   switchView(view,true);
  }
