@@ -60,3 +60,28 @@ for(let frame=0;frame<7200;frame++){
 }
 assert.ok(sold>180);
 console.log('Server routing passed. Two-counter stress test served',sold,'portions in 120 simulated seconds.');
+
+const allGrills={expand2:1,expand3:1,grill3:1,grill4:1};
+for(const id of ['server','server2','server3','server4','hire']){
+  for(let i=0;i<4;i++){
+    g=camp(id==='hire'?1:0,{...allGrills,counter2:1,[id]:1});
+    g.gout[i]=2;
+    advance(1300);
+    assert.equal(g.ctr[0]+g.ctr[1],2,id+' must collect from grill '+(i+1));
+  }
+}
+g=camp(0,{server:1,expand2:1,grill3:1});
+g.gout[2]=3;advance(1000);
+assert.equal(g.ctr[0],3,'third grill before second counter unlocks');
+g=camp(0,{...allGrills,server:1,counter2:1});
+g.ctr[0]=30;g.gout[3]=2;advance(1200);
+assert.equal(g.ctr[1],2,'permanent server can cover the other counter');
+for(const permanent of [true,false]){
+  g=camp(permanent?0:1,{...allGrills,server:+permanent});
+  g.gout.fill(1);
+  for(let j=0;j<4200;j++){
+    g.gout[0]=32;g.ctr[0]=0;tick();
+  }
+  assert.deepEqual(Array.from(g.gout.slice(1)),[0,0,0],'busy first grill must not starve distant grills');
+}
+console.log('All four grills covered by every server type, including busy and overflow cases.');
