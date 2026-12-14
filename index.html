@@ -722,6 +722,78 @@ function pay(c){
  floats.push({x:c.x,y:c.y,z:2.6,s:'+$'+v,t:0});
  if((c.vip||c.critic)&&ev.ref===c)endEvent(true);
 }
+// Allocate delivery space before pickups. Claims are rebuilt from actual stock
+// so player pickups, raids, strikes and staffing changes cannot leave stale locks.
+function planServers(dt){
+ const stock=G.gout.slice(),room=CT.map((_,k)=>ctOn(k)?30-G.ctr[k]:0);
+ const active=[];
+ for(const h of help){
+  if(h.kind!=='srv')continue;
+  h.mv=false;h.take=0;h.drop=0;
+  if((ev.type==='strike'&&ev.on)||(unpaid&&h.a<0)){h.claim=false;continue}
+  h.retry=Math.max(0,(h.retry||0)-dt);
+  active.push(h);
+ }
+ // Cargo already in hand takes priority over any new trip.
+ for(const h of active){
+  if(!h.stack.length)continue;
+  if(h.a>=0)h.ck=SV[h.a].c;
+  else if(!room[h.ck]&&room[1-h.ck]>0)h.ck=1-h.ck;
+  h.drop=Math.min(room[h.ck],h.stack.length);
+  room[h.ck]-=h.drop;
+ }
+ function reserve(h,i,k){
+  const n=Math.min(stock[i],room[k],hcap()-h.stack.length);
+  if(n<=0)return false;
+  h.gi=i;h.ck=k;h.claim=true;h.take=n;
+  stock[i]-=n;room[k]-=n;
+  return true;
+ }
+ // Keep the same grill and counter until the trip ends or becomes impossible.
+ for(const h of active){
+  if(!h.claim)continue;
+  if(grOn(h.gi)&&reserve(h,h.gi,h.ck))continue;
+  h.claim=false;
+  if(!h.stack.length)h.retry=.45;
+ }
+ for(const h of active){
+  if(h.claim||h.stack.length||h.retry>0)continue;
+  const route=h.a>=0?SV[h.a]:null;
+  let score=-Infinity,source=-1,dest=-1;
+  for(const i of route?route.g:[0,1,2,3]){
+   if(!grOn(i)||!stock[i])continue;
+   const [x,y]=GR[i].out;
+   for(let k=0;k<CT.length;k++){
+    if(!room[k]||(route&&route.c!==k))continue;
+    const [cx,cy]=CT[k].pad;
+    const trip=Math.hypot(h.x-x,h.y-y)+Math.hypot(x-cx,y-cy);
+    const load=Math.min(stock[i],room[k],hcap());
+    const value=load/(trip+2)*(room[k]===30?2:1);
+    if(value>score){score=value;source=i;dest=k}
+   }
+  }
+  if(source>=0)reserve(h,source,dest);
+ }
+}
+function serveTrip(h,dt,sp){
+ if(!h.take&&!h.drop)return;
+ const picking=h.take>0;
+ const spot=picking?GR[h.gi].out:CT[h.ck].pad;
+ h.st=picking?'get':'put';
+ if(!moveTo(h,spot[0]-(picking?0:.1),spot[1]+(picking?.15:.2),sp,dt))return;
+ if((h.t-=dt)>0)return;
+ h.t=.14;
+ if(picking){
+  G.gout[h.gi]--;h.stack.push('c');
+  fly('c',[spot[0],spot[1],.4],[h.x,h.y,1+h.stack.length*.15]);
+  if(h.take===1){h.claim=false;h.st='put'}
+ }else{
+  h.stack.pop();G.ctr[h.ck]++;
+  fly('c',[h.x,h.y,1],[9.3,CT[h.ck].qy,1.3]);
+  if(!h.stack.length)h.st='get';
+ }
+}
+
 function helperStep(h,dt){
  const sp=hspd(),cp=hcap();
  if(h.kind==='run'){
@@ -734,15 +806,7 @@ function helperStep(h,dt){
   if(h.st==='get'){if(!frozen(i)&&G.src[i]>0&&h.stack.length<cp){G.src[i]--;h.stack.push('f');fly('f',[S.x,S.y,.3],[h.x,h.y,1+h.stack.length*.12])}else if(h.stack.length>=cp||(h.stack.length&&++h.w>8)){h.st='put';h.w=0}}
   else{if(h.stack.length&&G.gin[i]<40){h.stack.pop();G.gin[i]++;fly('f',[h.x,h.y,1],[R.in[0],R.in[1],.3])}else if(!h.stack.length){h.st='get';h.pick=null}}
  }else if(h.kind==='srv'){
-  if(ev.type==='strike'&&ev.on||unpaid&&h.a<0)return;
-  let k,list;if(h.a>=0){k=SV[h.a].c;list=SV[h.a].g.filter(grOn)}else{list=[0,1,2,3].filter(grOn);if(h.st==='get'&&!h.stack.length){let lo=1e9;for(const q of [0,1])if(ctOn(q)&&G.ctr[q]<lo){lo=G.ctr[q];h.ck=q}}k=h.ck||0}
-  if(!ctOn(k)||!list.length)return;
-  if(h.st==='get'&&!h.stack.length){let best=-1;for(const i of list)if(G.gout[i]>best){best=G.gout[i];h.gi=i}}
-  const R=GR[h.gi],C=CT[k],tg=h.st==='get'?[R.out[0],R.out[1]+.15]:[C.pad[0]-.1,C.pad[1]+.2];
-  if(!moveTo(h,tg[0],tg[1],sp,dt))return;
-  if((h.t-=dt)>0)return;h.t=.14;
-  if(h.st==='get'){if(G.gout[h.gi]>0&&h.stack.length<cp){G.gout[h.gi]--;h.stack.push('c');fly('c',[R.out[0],R.out[1],.4],[h.x,h.y,1+h.stack.length*.15])}else if(h.stack.length>=cp||(h.stack.length&&++h.w>8)){h.st='put';h.w=0}}
-  else{if(h.stack.length&&G.ctr[k]<30){h.stack.pop();G.ctr[k]++;fly('c',[h.x,h.y,1],[9.3,C.qy,1.3])}else if(!h.stack.length)h.st='get'}
+  serveTrip(h,dt,sp);
  }else{
   if(unpaid&&h.a<0)return;
   let tg=null,bd=1e9;for(const r of riots)if(r.wait<=0&&r.st!=='flee'){const d=Math.hypot(r.x-h.x,r.y-h.y);if(d<bd){bd=d;tg=r}}
@@ -986,6 +1050,7 @@ function update(dt){
  if(!riot.on){G.anger=Math.max(0,G.anger-.8*dt);if(G.anger>=70&&!warned){warned=true;toast('Visitors are getting angry!',1)}if(G.anger<55)warned=false}
  riotStep(dt);
  evUpdate(dt);
+ planServers(dt);
  for(const h of help)helperStep(h,dt);
  for(const f of flies)f.k+=dt/f.d;flies=flies.filter(f=>f.k<1);
  for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vz-=12*dt;if(p.z<0){p.z=0;p.vz*=-.3;p.vx*=.6;p.vy*=.6}}parts=parts.filter(p=>p.t<1.6);
