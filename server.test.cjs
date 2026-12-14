@@ -23,7 +23,7 @@ function camp(n,un={}){
   f.load({v:1,un:{expand:1,grill2:1,...un},hire:{srv:n},money:0});
   return f.G;
 }
-let g=camp(4);
+let g=camp(1,{server:1,server3:1});
 g.gout[0]=1;tick();
 assert.equal(f.help().filter(h=>h.mv).length,1,'one server per available fish');
 advance(300);
@@ -34,7 +34,7 @@ g.gout[1]=2;tick();g.gout[0]=4;advance(15);
 assert.equal(f.help()[0].gi,1,'keep original pickup');
 g.gout[1]=0;advance(600);
 assert.equal(g.ctr[0],4,'recover after player empties the selected grill');
-g=camp(5);
+g=camp(1,{server:1,server3:1});
 g.ctr[0]=30;g.gout[0]=10;advance(180);
 assert.ok(f.help().every(h=>!h.mv&&!h.stack.length),'ignore full counter');
 g.ctr[0]=29;advance(260);
@@ -48,7 +48,7 @@ g=camp(1,{server:1});g.gout[0]=6;tick();f.payday();tick();
 assert.ok(f.unpaid()&&!f.help()[1].mv,'stop unpaid hires');
 strike(true);tick();assert.ok(f.help().every(h=>!h.mv),'stop on strike');
 strike(false);advance(610);assert.equal(g.ctr[0],6,'permanent server takes released stock');
-g=camp(5,{server:1,server2:1,server3:1,server4:1,expand2:1,expand3:1,grill3:1,grill4:1,counter2:1});
+g=camp(1,{server:1,server2:1,server3:1,server4:1,expand2:1,expand3:1,grill3:1,grill4:1,counter2:1});
 let stock=0,sold=0;
 for(let frame=0;frame<7200;frame++){
   if(frame%27===0){g.gout[(frame/27)%4]++;stock++}
