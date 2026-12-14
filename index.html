@@ -139,7 +139,7 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 <section class="sheet" id="lvS" hidden aria-label="Level goals"><h2><span id="lvT">Level 1</span><button class="x" data-close="lvS" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2><div id="lvL"></div></section>
 <section class="sheet" id="hireS" hidden aria-label="Hire workers"><h2>Hire workers<button class="x" data-close="hireS" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2><p class="note">Build helpers on the map for permanent staff with no wages. Extra hires draw pay every 30 seconds from both counters, then your wallet. If funds run short they stop until you can cover the next payday.</p><p class="note" id="wageL"></p><div id="hireL"></div></section>
 <section class="sheet" id="menu" hidden aria-label="Menu"><h2>Frozen Fish Camp<button class="x" id="menuX" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2>
- <p class="note">Tap the camera button or press V to cycle through Classic, Explorer and Aerial. In Explorer drag on the left to walk and on the right to look, or use WASD and Q/E.</p>
+ <p class="note">Tap the camera button or press V to cycle through Classic, Explorer and Aerial. In Explorer use WASD to walk and drag the mouse anywhere on the scene to look around. Q and E also turn. On touchscreens drag on the left to walk and on the right to look.</p>
  <ol class="steps"><li><i>1</i>Walk onto a dock to grab fresh fish.</li><li><i>2</i>Drop them on a grill’s left spot, then pick up the cooked fish on the right.</li><li><i>3</i>Stock the counter. Visitors buy the fish and leave cash.</li><li><i>4</i>Stand on a build spot to spend cash. Upgrade docks and grills on the spots next to them to keep up with busy crowds.</li><li><i>5</i>Carrying something you can’t use? Walk onto a trash bin to drop it.</li><li class="r"><i>!</i>Serve visitors before their patience bar runs out. Angry visitors fill the mood bar, and when it’s full they riot.</li><li><i>6</i>Tap the Lv button to see your level goals, and the Hire button to hire as many runners, servers and guards as you like. Hired workers are paid wages every 30 seconds.</li><li class="r"><i>!</i>Watch for events: rush hours, VIP visitors, polar bear raids, blizzards and grill fires. Handle them well for big cash rewards.</li><li class="r"><i>!</i>Rioters steal fish and cash and knock over grills. Run into them to chase them off, then stand next to a broken grill to fix it.</li></ol>
  <p class="note" id="savest">Progress is saved on this device.</p>
  <div class="acts"><button class="btn alt" id="sound">Sound off</button><button class="btn alt" id="reset">Start a new camp</button></div>
@@ -1316,7 +1316,7 @@ function switchView(next,silent=false){
  $('camera').textContent=['Explorer','Aerial','Classic'][mode];
  $('camera').title='Current view · '+viewNames[mode]+' (V to switch)';
  $('hint').hidden=!!G.moved||!!mode;
- if(!silent)toast(mode===1?'Left to walk · Right to look · Q/E to turn':viewNames[mode]+' view');
+ if(!silent)toast(mode===1?(matchMedia('(pointer: coarse)').matches?'Left to walk · Right to look':'WASD to walk · Drag to look'):viewNames[mode]+' view');
 }
 $('camera').onclick=()=>switchView((mode+1)%3);
 const turn={};
@@ -1324,7 +1324,7 @@ function controlHint(){
  if(!mode||G.moved)return;
  const tip=$('steer');
  tip.hidden=false;
- tip.textContent=matchMedia('(pointer: coarse)').matches?'Left to walk · Right to look':'WASD to walk · Q / E to turn · V to switch view';
+ tip.textContent=matchMedia('(pointer: coarse)').matches?'Left to walk · Right to look':mode===1?'WASD to walk · Drag to look · V to switch view':'WASD to walk · V to switch view';
 }
 addEventListener('keydown',e=>{
  if(e.code==='KeyV'&&!e.repeat&&$('journal').hidden)switchView((mode+1)%3);
@@ -2167,12 +2167,15 @@ function makeWorld(B){
 
 /* ---------- input ---------- */
 cv.addEventListener('pointerdown',e=>{if(!$('journal').hidden)return;
- if(mode===1&&(e.clientX>W/2||e.button===2)){
+ if(mode===1&&(e.pointerType==='mouse'||e.clientX>W/2||e.button===2)){
   look={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);return
  }
  if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.x0=e.clientX;joy.y0=e.clientY;joy.dx=joy.dy=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.focus({preventScroll:true})});
 cv.addEventListener('pointermove',e=>{if(look&&look.id===e.pointerId){
-  yaw-=(e.clientX-look.x)*.009;pitch=clamp(pitch+(e.clientY-look.y)*.006,.12,1.06);
+  // Positive yaw turns right like E. Increasing pitch looks down.
+  const mouse=e.pointerType==='mouse';
+  yaw+=(e.clientX-look.x)*(mouse?.0045:-.009);
+  pitch=clamp(pitch+(e.clientY-look.y)*(mouse?.0035:.006),.12,1.06);
   look.x=e.clientX;look.y=e.clientY;return
  }
  if(!joy.on||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;const d=Math.hypot(dx,dy),R=56;if(d>R){joy.x0+=dx/d*(d-R);joy.y0+=dy/d*(d-R);dx=dx/d*R;dy=dy/d*R}joy.dx=dx/R;joy.dy=dy/R});
