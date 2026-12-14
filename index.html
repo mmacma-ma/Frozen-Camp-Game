@@ -193,7 +193,7 @@ function norm(d){
 
 let G=null;
 const pl={face:1,ph:0,mv:false};
-let cook=[[],[],[],[]],srcT=[0,0,0,0],jerk=[0,0,0,0],rep=[0,0,0,0],custT=2.5,actT=0,boatFlip=false,hold=null,warned=false;
+let cook=[[],[],[],[]],srcT=[0,0,0,0],jerk=[0,0,0,0],rep=[0,0,0,0],custT=0,gInt=2.5,soldAcc=0,soldR=0,soldT=0,actT=0,boatFlip=false,hold=null,warned=false;
 let cust=[],help=[],riots=[],flies=[],parts=[],floats=[],pops={},FENCE=[],onBoard=false;
 const riot={on:false,f:0,m:0};
 let payT=PAYDAY_INIT,unpaid=false,pointT=0,gulls=[],hireH='',lvH='',ev={type:null},evT=45,lastEv='',bear=null,lastEvK='';
@@ -215,14 +215,18 @@ const slots=i=>Math.min(6,G.gl[i]);
 const cookT=i=>1.8/(1+.15*(G.gl[i]-1));
 const srate=i=>[has('boat')?.55:1.1,.6,.5,.45][i]/(1+.2*(G.dl[i]-1))*(ev.type==='blizzard'?1.8:1);
 const scap=i=>16+4*(G.dl[i]-1);
-const cInt=()=>Math.max(.8,2.4-.07*built()-(has('heater')?.3:0))*(has('counter2')?.75:1)*(has('line2')?.8:1)/(1+.1*(lvl()-1));
-const gSize=()=>Math.min(7,2+Math.floor(Math.random()*3)+Math.floor(built()/6));
+const gRate=i=>slots(i)/cookT(i);
+const kcap=()=>{let g=0,d=0;for(let i=0;i<4;i++){if(grOn(i)&&!G.brk[i])g+=gRate(i);if(srcOn(i))d+=1/srate(i)}return Math.min(g,d)};
+const dFac=()=>Math.min(1.05,.8+.03*(lvl()-1));
+const demand=()=>Math.max(.15,Math.min(kcap()*dFac(),Math.max(.35,soldR*1.12+.3)));
+const avgWant=()=>(1+wantMax())/2;
+const gSize=()=>Math.min(7,1+Math.floor(Math.random()*3)+Math.floor(built()/5));
 const QMAX=12;
 const lanes=k=>has('line2')?[CT[k].qy-.75,CT[k].qy+.75]:[CT[k].qy];
 const laneY=c=>{const L=lanes(c.k);return L[Math.min(c.l||0,L.length-1)]};
-const wantMax=()=>Math.min(8,2+Math.floor(built()/2)+Math.floor((lvl()-1)/2));
-const patMax=()=>(has('tea')?1.4:1)*Math.max(15,42-1.1*built())*Math.max(.5,1-.06*(lvl()-1));
-const angerHit=()=>14*(has('tower')?.6:1)*(1+.08*(lvl()-1));
+const wantMax=()=>Math.min(6,2+Math.floor(built()/3)+Math.floor((lvl()-1)/3));
+const patMax=()=>(has('tea')?1.4:1)*Math.max(24,40-.6*built())*Math.max(.75,1-.025*(lvl()-1));
+const angerHit=()=>10*(has('tower')?.6:1)*(1+.04*(lvl()-1));
 const avail=()=>PADS.filter(p=>!G.un[p.id]&&(!p.req||G.un[p.req]));
 const nextPad=()=>{const a=avail();return a.find(p=>p.id.startsWith('expand'))||a.sort((x,y)=>x.p-y.p)[0]};
 const rpads=()=>GR.map((r,i)=>{const L=G.gl[i];if(!has(r.rn||r.need)||L>=10)return null;return {id:'g'+i,gi:i,x:r.rp[0],y:r.rp[1],ic:'grillup',p:Math.round(r.pb*1.6**(L-(i?r.base:2))),n:`Upgrade grill · Lv ${L+1}`,d:`${Math.min(6,L+1)} fish at once, ${15*L}% faster`}}).concat(SRC.map((r,i)=>{const L=G.dl[i];if(!has(r.rn||r.need)||L>=10)return null;return {id:'d'+i,di:i,x:r.up[0],y:r.up[1],ic:'dockup',p:Math.round(r.pb*1.6**(L-1)),n:`Upgrade dock · Lv ${L+1}`,d:`Fish ${20*L}% faster, holds ${16+4*L}`}})).filter(Boolean);
@@ -665,11 +669,10 @@ function doAct(){
  for(const p of [...avail(),...rpads()]){if(onPad([p.x,p.y],.76)){if(hold&&hold[0]===p.x&&hold[1]===p.y)return;const need=p.p-(G.paid[p.id]||0);if(G.money>0&&need>0){const a=Math.min(G.money,need,Math.max(1,Math.ceil(p.p/18)));G.money-=a;G.paid[p.id]=(G.paid[p.id]||0)+a;fly('$',[G.px,G.py,1.3],[p.x,p.y,.1],.2,.5);if(G.paid[p.id]>=p.p){hold=[p.x,p.y];if(p.gi!==undefined){G.gl[p.gi]++;G.lp.build++;delete G.paid[p.id];burst(p.x,p.y);toast('Grill Lv '+G.gl[p.gi]+'!');save()}else if(p.di!==undefined){G.dl[p.di]++;G.lp.build++;delete G.paid[p.id];burst(p.x,p.y);toast('Dock Lv '+G.dl[p.di]+'!');save()}else unlock(p)}}return}}
 }
 function pay(c){
- let v=c.want*price();if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;c.st='leave';c.path=[[11.4,CT[c.k].qy+2.2],[20,CT[c.k].qy+2.35]];c.hp=0;G.earned+=v;G.anger=Math.max(0,G.anger-3);
+ let v=c.want*price();if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;c.st='leave';c.path=[[11.4,CT[c.k].qy+2.2],[20,CT[c.k].qy+2.35]];c.hp=0;G.earned+=v;G.anger=Math.max(0,G.anger-4);
  if(has('cashier')){G.money+=v;fly('$',[c.x,c.y,1.3],[PM.cashier.x,PM.cashier.y,1.4],.35)}
  else{G.cash[c.k]+=v;for(let q=0;q<Math.min(5,c.want+1);q++)fly('$',[c.x,c.y,1.3],[CT[c.k].cash[0],CT[c.k].cash[1],.3],.32+q*.06)}
  floats.push({x:c.x,y:c.y,z:2.6,s:'+$'+v,t:0});
- if(c.rush&&ev.type==='rush')ev.done++;
  if((c.vip||c.critic)&&ev.ref===c)endEvent(true);
 }
 function helperStep(h,dt){
@@ -748,9 +751,10 @@ function riotStep(dt){
 function addAnger(n){G.anger=Math.min(100,G.anger+n);if(G.anger>=100&&!riot.on)startRiot()}
 function spawnGroup(gs,cap,mod={}){
  const qs=[];for(const k of [0,1])if(ctOn(k))lanes(k).forEach((y,l)=>qs.push({k,l,n:cust.filter(c=>c.st==='q'&&c.k===k&&(c.l||0)===l).length}));
- let made=null;if(!qs.length)return made;const pm=mod.patAbs||patMax()*(mod.pat||1);
+ let made=null;if(!qs.length)return made;
  for(let j=0;j<gs;j++){qs.sort((a,b)=>a.n-b.n);const q=qs[0];if(q.n>=cap)break;q.n++;const cc=mod.coat||CC[Math.floor(Math.random()*CC.length)];
-  made={k:q.k,l:q.l,x:20+j*.8+(mod.x||0),y:lanes(q.k)[q.l]+Math.random()*.3-.15,want:mod.want||1+Math.floor(Math.random()*wantMax()),got:0,st:'q',coat:cc[0],hood:cc[1],beard:Math.random()<.3,face:-1,ph:0,mv:false,t:.4,hp:0,pat:pm,pm,rush:!!mod.rush,vip:!!mod.vip,critic:!!mod.critic};cust.push(made)}
+  const want=mod.want||1+Math.floor(Math.random()*wantMax()),pm=mod.patAbs||patMax()*(mod.pat||1)*(.8+.07*want);
+  made={k:q.k,l:q.l,x:20+j*.8+(mod.x||0),y:lanes(q.k)[q.l]+Math.random()*.3-.15,want,got:0,st:'q',coat:cc[0],hood:cc[1],beard:Math.random()<.3,face:-1,ph:0,mv:false,t:.4,hp:0,pat:pm,pm,rush:!!mod.rush,vip:!!mod.vip,critic:!!mod.critic};cust.push(made)}
  return made;
 }
 const EVL={rush:1,vip:1,bear:2,blizzard:2,flare:3,gulls:3,freeze:4,sled:4,critic:5,strike:5};
@@ -763,7 +767,7 @@ function startEvent(){
  add('gulls',2);add('freeze');add('sled');add('critic');if(help.filter(h=>h.kind!=='grd').length>=2)add('strike');
  if(!o.length)o.push('rush');
  let t;do{t=o[Math.floor(Math.random()*o.length)]}while(t===lastEv&&new Set(o).size>1);lastEv=t;
- if(t==='rush'){ev={type:t,t:0,dur:24,goal:Math.round((10+built()*1.3)*(1+.12*(L-1))),done:0,sp:0};toast('Rush hour!',1)}
+ if(t==='rush'){const f=Math.max(10,Math.round(demand()*24*Math.min(1.1,.9+.015*(L-1))));ev={type:t,t:0,dur:24,goal:f,done:0,sp:0,rate:f*1.1/18};toast('Rush hour!',1)}
  else if(t==='vip'){const c=spawnGroup(1,99,{vip:1,want:Math.min(16,6+Math.floor(built()/3)+L),patAbs:(has('tea')?48:40)*Math.max(.6,1-.04*(L-1)),coat:['#f2c23a','#d9a520'],x:1});if(!c){evT=10;return}ev={type:t,t:0,ref:c};toast('A VIP is in line!',1)}
  else if(t==='bear'){bear={x:21,y:CT[0].gw[1],st:'in',path:[CT[0].gw],tg:null,hp:3+Math.floor((L-1)/2),t:.6,eaten:0,face:-1,ph:0,mv:false,cd:0};ev={type:t,t:0};toast('A polar bear got in!',1)}
  else if(t==='blizzard'){ev={type:t,t:0,dur:25};toast('Blizzard!',1)}
@@ -777,7 +781,7 @@ function startEvent(){
 function endEvent(ok){
  const t=ev.type;if(!t)return;const B=built(),L=lvl();
  if(ok)G.lp.events++;
- if(t==='rush'){if(ok){const r=Math.round((50+B*30)*(1+.15*(L-1)));reward(r);burst(G.px,G.py);toast(`Rush cleared! +$${r}`)}else{toast('The crowd went home grumpy',1);ev={type:null};addAnger(25)}}
+ if(t==='rush'){if(ok){const r=Math.round((50+B*30)*(1+.15*(L-1)));reward(r);burst(G.px,G.py);toast(`Rush cleared! +$${r}`)}else{toast('The crowd went home grumpy',1);ev={type:null};addAnger(12)}}
  else if(t==='vip'){if(ok){toast('The VIP loved it! Huge tip!');burst(G.px,G.py)}else toast('The VIP stormed off!',1)}
  else if(t==='bear'){if(ok){const r=40+B*15+L*20;reward(r);burst(G.px,G.py);toast(`You scared off the bear! +$${r}`)}else toast(`The bear wandered off after eating ${bear?bear.eaten:0} fish`,1)}
  else if(t==='blizzard')toast('The blizzard has passed');
@@ -826,7 +830,7 @@ function evUpdate(dt){
  if(riot.on||built()<2)return;
  if(!ev.type){if((evT-=dt)<=0)startEvent();return}
  ev.t+=dt;const t=ev.type;
- if(t==='rush'){if(ev.t<ev.dur-6&&(ev.sp-=dt)<=0){ev.sp=.6;spawnGroup(3+Math.floor(Math.random()*3)+Math.floor(lvl()/4),16,{rush:1,pat:Math.max(.55,.8-.02*lvl())})}if(ev.done>=ev.goal)endEvent(true);else if(ev.t>=ev.dur)endEvent(false)}
+ if(t==='rush'){if(ev.t<ev.dur-6&&(ev.sp-=dt)<=0){ev.sp=.8;spawnGroup(Math.max(1,Math.round(ev.rate*.8/avgWant()+Math.random()-.5)),QMAX,{rush:1,pat:.85})}if(ev.done>=ev.goal)endEvent(true);else if(ev.t>=ev.dur)endEvent(false)}
  else if(t==='vip'||t==='critic'){if(!cust.includes(ev.ref))endEvent(false)}
  else if(t==='blizzard'){if(ev.t>=ev.dur)endEvent(true)}
  else if(t==='flare'){const r=GR[ev.gi];cook[ev.gi]=[];if(Math.hypot(G.px-(r.x0+r.x1)/2,G.py-(r.y0+r.y1)/2)<2.15){ev.ext+=dt;if(ev.ext>=1.5){burst((r.x0+r.x1)/2,(r.y0+r.y1)/2);endEvent(true)}}if(ev.type==='flare'&&ev.t>=ev.lim)endEvent(false)}
@@ -841,7 +845,7 @@ function levelCheck(){
  if(!$('lvO').hidden)return;const gs=goals(lvl());if(!gs.every(g=>(G.lp[g.k]||0)>=g.n))return;
  const r=Math.round(80*lvl()*1.4**(lvl()-1)/10)*10;G.money+=r;G.lvl++;G.lp={serve:0,earn:0,events:0,build:0};
  const nw=Object.keys(EVL).filter(k=>EVL[k]===lvl()).map(k=>EVN[k]);
- $('lvOT').textContent=`Level ${lvl()}!`;$('lvOP').textContent=`You earned $${fmt(r)}. From now on visitors come faster, want more fish and wait less.`+(nw.length?` New challenges: ${nw.join(' and ')}.`:'');
+ $('lvOT').textContent=`Level ${lvl()}!`;$('lvOP').textContent=`You earned $${fmt(r)}. From now on visitors want a bit more fish and wait a little less.`+(nw.length?` New challenges: ${nw.join(' and ')}.`:'');
  $('lvO').hidden=false;burst(G.px,G.py);lvH='';save();
 }
 /* hiring */
@@ -910,20 +914,21 @@ function update(dt){
   for(let j=ck.length-1;j>=0;j--){ck[j]+=dt/cookT(i);if(ck[j]>=1){if(G.gout[i]<32){ck.splice(j,1);G.gout[i]++;const r=GR[i];fly('c',[(r.x0+r.x1)/2,(r.y0+r.y1)/2,1.4],[r.out[0],r.out[1],.4],.35,1)}else ck[j]=1}}}
  // visitors
  custT+=dt;
- if(!riot.on){
-  if(custT>=cInt()){custT=0;spawnGroup(gSize(),QMAX)}
+ if((soldT+=dt)>=1){soldR+=(soldAcc/soldT-soldR)/20;soldAcc=0;soldT=0}
+ if(!riot.on&&ev.type!=='rush'){
+  if(custT>=gInt){custT=0;const n=gSize();spawnGroup(n,QMAX);gInt=clamp(n*avgWant()/demand()*(.75+Math.random()*.5),1.2,14)}
  }
  const qi={},calm=built()<1||riot.on;
  for(const c of cust){
   if(c.st==='q'){const qk=c.k+'_'+(c.l||0),idx=qi[qk]=(qi[qk]??-1)+1,ct=CT[c.k],ly=laneY(c),arrived=moveTo(c,10.75+idx*.95,ly,3,dt);
-   if(!calm)c.pat-=dt*(ev.type==='blizzard'&&!has('heater')?1.4:1);
-   if(c.pat<=0){c.st='leave';c.angry=1;c.hp=0;c.path=[[11.4,ct.qy+2.2],[20,ct.qy+2.35]];addAnger(angerHit()*(c.vip?2.5:c.critic?3:1));if((c.vip||c.critic)&&ev.ref===c)endEvent(false);floats.push({x:c.x,y:c.y,z:2.6,s:'Too slow!',t:0,c:'#ff6b5a'});continue}
-   if(idx===0&&arrived){c.face=-1;if((c.t-=dt)<=0&&c.got<c.want&&G.ctr[c.k]>0){const n=Math.min(c.want-c.got,G.ctr[c.k]);G.ctr[c.k]-=n;for(let q=0;q<n;q++){c.got++;fly('c',[9.3,ly,1.3+q*.15],[c.x,c.y,.9+c.got*.15],.18+q*.03)}c.t=.15}if(c.got>=c.want)pay(c)}}
+   if(!calm)c.pat-=dt*(ev.type==='blizzard'&&!has('heater')?1.4:1)*(idx<2?1:idx<4?.6:.3);
+   if(c.pat<=0){c.st='leave';c.angry=1;c.hp=0;c.path=[[11.4,ct.qy+2.2],[20,ct.qy+2.35]];addAnger(angerHit()*(c.vip?2.5:c.critic?3:c.rush?.5:1));if((c.vip||c.critic)&&ev.ref===c)endEvent(false);floats.push({x:c.x,y:c.y,z:2.6,s:'Too slow!',t:0,c:'#ff6b5a'});continue}
+   if(idx===0&&arrived){c.face=-1;if((c.t-=dt)<=0&&c.got<c.want&&G.ctr[c.k]>0){const n=Math.min(c.want-c.got,G.ctr[c.k]);G.ctr[c.k]-=n;soldAcc+=n;if(ev.type==='rush')ev.done+=n;for(let q=0;q<n;q++){c.got++;fly('c',[9.3,ly,1.3+q*.15],[c.x,c.y,.9+c.got*.15],.18+q*.03)}c.t=.15}if(c.got>=c.want)pay(c)}}
   else{c.hp+=dt;const w=c.path[0];if(moveTo(c,w[0],w[1],c.angry?3.2:2.7,dt)){c.path.shift();if(!c.path.length)c.dead=true}}
  }
  cust=cust.filter(c=>!c.dead);
  if(!riot.on&&G.anger>=100)startRiot();
- if(!riot.on){G.anger=Math.max(0,G.anger-.5*dt);if(G.anger>=70&&!warned){warned=true;toast('Visitors are getting angry!',1)}if(G.anger<55)warned=false}
+ if(!riot.on){G.anger=Math.max(0,G.anger-.8*dt);if(G.anger>=70&&!warned){warned=true;toast('Visitors are getting angry!',1)}if(G.anger<55)warned=false}
  riotStep(dt);
  evUpdate(dt);
  for(const h of help)helperStep(h,dt);
@@ -1078,7 +1083,7 @@ function hud(){
  if(key_!==lastMood){lastMood=key_;$('mb').style.width=a+'%';$('mb').style.background=a<40?'#3fae52':a<70?'#f2b33d':'#e8453c';$('ml').textContent=lab;$('mood').classList.toggle('riot',riot.on);$('mface').setAttribute('d',a<40?'M10 21q6 5 12 0':a<70?'M10 22h12':'M10 23q6-5 12 0')}
  const e=$('ev');
  if(ev.type){let a='',b='';const t=ev.type;
-  if(t==='rush'){a=`Rush hour! ${ev.done}/${ev.goal} served`;b=`${Math.max(0,Math.ceil(ev.dur-ev.t))}s left · big bonus if you make it`}
+  if(t==='rush'){a=`Rush hour! ${ev.done}/${ev.goal} fish sold`;b=`${Math.max(0,Math.ceil(ev.dur-ev.t))}s left · big bonus if you make it`}
   else if(t==='vip'){const c=ev.ref;a=`VIP wants ${Math.max(0,c.want-c.got)} more fish`;b=`Patience ${Math.max(0,Math.ceil(c.pat))}s · pays 4×`}
   else if(t==='bear'){a=`Polar bear! Bump it ${bear?Math.max(0,bear.hp):0} more times`;b=`It has eaten ${bear?bear.eaten:0} fish`}
   else if(t==='blizzard'){a='Blizzard!';b=`${Math.max(0,Math.ceil(ev.dur-ev.t))}s left · ${has('heater')?'the brazier keeps visitors warm':'everyone is slower'}`}
@@ -1144,7 +1149,7 @@ async function cloudInit(){
   cloud=ref;$('savest').textContent='Progress is saved to your account.';save();pushCloud();
  }catch(e){}
 }
-function reset(){unpaid=false;payT=PAYDAY;ev={type:null};evT=45;bear=null;gulls=[];hireH='';lvH='';$('dec').hidden=true;$('lvO').hidden=true;lastEvK='';cook=[[],[],[],[]];rep=[0,0,0,0];cust=[];riots=[];riot.on=false;flies=[];parts=[];floats=[];pops={};hold=null;rebuildHelpers();buildFence();camX=G.px;camY=G.py;lastMoney=-1;lastB=-1;lastMood='';upH='';onBoard=false;$('up').hidden=true;$('hint').hidden=!!G.moved;$('ov').hidden=!(G.lh&&!G.lhs)}
+function reset(){unpaid=false;soldR=kcap()*.5;soldAcc=0;soldT=0;custT=0;gInt=2;payT=PAYDAY;ev={type:null};evT=45;bear=null;gulls=[];hireH='';lvH='';$('dec').hidden=true;$('lvO').hidden=true;lastEvK='';cook=[[],[],[],[]];rep=[0,0,0,0];cust=[];riots=[];riot.on=false;flies=[];parts=[];floats=[];pops={};hold=null;rebuildHelpers();buildFence();camX=G.px;camY=G.py;lastMoney=-1;lastB=-1;lastMood='';upH='';onBoard=false;$('up').hidden=true;$('hint').hidden=!!G.moved;$('ov').hidden=!(G.lh&&!G.lhs)}
 
 /* ---------- boot ---------- */
 function resize(){W=cv.clientWidth;H=cv.clientHeight;DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);s=clamp(Math.min(W/15,H/12.5),20,44)}
@@ -1163,7 +1168,7 @@ function start(d){
  setInterval(save,3000);setInterval(pushCloud,30000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){save();pushCloud()}else last=performance.now()});
  addEventListener('pagehide',save);
- if(location.protocol==='file:')window.__fc={get G(){return G},set:(x,y)=>{G.px=x;G.py=y},cust:()=>cust,help:()=>help,riots:()=>riots,riot,load:d=>{G=norm(d);reset()},ev:()=>ev,bear:()=>bear,gulls:()=>gulls,levelCheck,lvProg,hire,fire,payday,wages,unpaid:()=>unpaid,start:t=>{evT=0;lastEv='';const o=Math.random;Math.random=()=>0;try{startEvent()}finally{Math.random=o}if(t&&ev.type!==t){ev={type:null};}},force:t=>{lastEv='';ev={type:null};const o=Math.random;let tries=0;while(ev.type!==t&&tries<80){ev={type:null};bear=null;gulls=[];$('dec').hidden=true;startEvent();tries++}}};
+ if(location.protocol==='file:')window.__fc={dem:()=>[soldR,kcap(),demand(),cust.filter(c=>c.st==='q').length],get G(){return G},set:(x,y)=>{G.px=x;G.py=y},cust:()=>cust,help:()=>help,riots:()=>riots,riot,load:d=>{G=norm(d);reset()},ev:()=>ev,bear:()=>bear,gulls:()=>gulls,levelCheck,lvProg,hire,fire,payday,wages,unpaid:()=>unpaid,start:t=>{evT=0;lastEv='';const o=Math.random;Math.random=()=>0;try{startEvent()}finally{Math.random=o}if(t&&ev.type!==t){ev={type:null};}},force:t=>{lastEv='';ev={type:null};const o=Math.random;let tries=0;while(ev.type!==t&&tries<80){ev={type:null};bear=null;gulls=[];$('dec').hidden=true;startEvent();tries++}}};
  requestAnimationFrame(frame);
  cloudInit();
 }
