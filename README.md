@@ -21,6 +21,18 @@ Use **V** or tap the camera button to cycle between Classic, Explorer (third per
 - Tap **Hire** to hire as many runners, servers and guards as you like. Hired workers draw wages every 30 seconds from sales counters first and then your wallet. They pause if there isn’t enough cash. Helpers built on the map are permanent and have no wages.
 - Tap **Lv** to see your level goals. Meeting all three levels you up, pays a reward and makes the game harder.
 
+## Survival
+
+Building the fishing boat starts Survival with 3 morale. Choose Relaxed in the menu before building the boat to play without morale losses.
+
+- Sell 32 fish to visitors on day 1. Sales by servers count. Targets increase over time and with new grills and counters. Each morning sets the target for the entire day.
+- Starting on day 2, complete one shore job of your choice each day. Tap the forecast to pick one.
+- Every third day brings a higher target and less patient visitors.
+- At dawn, lose 1 morale per missed goal and 1 if a riot occurred. Meeting all goals without a riot restores 1 morale, up to 3.
+- At zero morale the camp closes. Retry from that morning or replay it in Relaxed mode.
+
+Run `node winter.test.cjs` for survival checks and `node server.test.cjs` for server routing.
+
 ## Nights and shore jobs
 
 After building the fishing boat, tap the forecast to pause and choose a job. Each day lasts two minutes, including 35 seconds of night. Cold makes workers slower and visitors less patient. Stand on the orange Stoke pad to warm camp for 70 seconds. The brazier protects the crew at night. The furnace provides permanent warmth and improves demand.
