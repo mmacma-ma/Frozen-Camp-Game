@@ -2,7 +2,13 @@
 
 A tap-and-drag idle arcade game set on a snowy shore. Walk your survivor around a fenced camp, grab fish from the docks, grill them, serve hungry visitors and spend the cash on build spots that grow the camp across four areas, up to a lighthouse.
 
-The whole game is one file: `index.html`. Open it in any modern browser, or turn on GitHub Pages for this repository to play it online.
+Keep `index.html`, `arctic.js` and `three.min.js` in the same folder. Open `index.html` in a modern browser or serve the folder as a static site. Three.js r160 is bundled under its MIT license. Devices without WebGL fall back to the original lightweight canvas renderer.
+
+## Cameras and controls
+
+Classic opens by default with a fixed isometric view of the same 3D camp as Explorer and Aerial. Your camera choice is saved locally. The 3D scene uses a generated mountain panorama, spruce and terrain textures bundled in `arctic.js`, articulated character meshes and animated water.
+
+Use **V** or tap the camera button to cycle between Classic, Explorer (third person) and Aerial. Switching cameras preserves your camp, inventory and position. In Explorer, drag on the left half to walk and on the right half to look around. On a keyboard, use WASD or the arrow keys to move and Q/E to turn. Optional sound is in the menu.
 
 ## How to play
 
@@ -12,8 +18,34 @@ The whole game is one file: `index.html`. Open it in any modern browser, or turn
 - Stand on a build spot to spend cash. Gold spots expand the camp.
 - Upgrade docks and grills on the spots next to them; hire runners, servers and guards.
 - Drop unwanted items in a trash bin.
-- Tap **Hire** to hire as many runners, servers and guards as you like. Hired workers are paid wages every 30 seconds and stop working if you can’t pay.
+- Tap **Hire** to hire as many runners, servers and guards as you like. Hired workers draw wages every 30 seconds from sales counters first and then your wallet. They pause if there isn’t enough cash. Helpers built on the map are permanent and have no wages.
 - Tap **Lv** to see your level goals. Meeting all three levels you up, pays a reward and makes the game harder.
+
+## Survival
+
+Building the fishing boat starts Survival with 3 morale. Choose Relaxed in the menu before building the boat to play without morale losses.
+
+- Sell 32 fish to visitors on day 1. Sales by servers count. Targets increase over time and with new grills and counters. Each morning sets the target for the entire day.
+- Starting on day 2, complete one shore job of your choice each day. Tap the forecast to pick one.
+- Every third day brings a higher target and less patient visitors.
+- At dawn, lose 1 morale per missed goal and 1 if a riot occurred. Meeting all goals without a riot restores 1 morale, up to 3.
+- At zero morale the camp closes. Retry from that morning or replay it in Relaxed mode.
+
+Run `node winter.test.cjs` for survival checks and `node server.test.cjs` for server routing.
+
+## Nights and shore jobs
+
+After building the fishing boat, tap the forecast to pause and choose a job. Each day lasts two minutes, including 35 seconds of night. Cold makes workers slower and visitors less patient. Stand on the orange Stoke pad to warm camp for 70 seconds. The brazier protects the crew at night. The furnace provides permanent warmth and improves demand.
+
+Each job pays once per day. Unfinished jobs carry over at dawn. Canceling a delivery forfeits packed fish.
+
+| Unlock | Job | Reward |
+| --- | --- | --- |
+| Fishing boat | Deliver three cooked fish | $45 |
+| First expansion | Catch three golden trout | $145 |
+| South expansion | Deliver ten cooked fish to the harbour | $360 |
+| Cove | Light four beacons in 24 seconds | $570 |
+| Lighthouse | Complete a rescue run in 38 seconds | $1,250 |
 
 ## Challenges
 
