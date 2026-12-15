@@ -17,7 +17,8 @@ const sandbox = {document,window:el(),location:{protocol:'file:'},performance,
 vm.runInNewContext(source.slice(0,source.lastIndexOf('}'))+
   'window.tick=()=>{planServers(1/60);for(const h of help)helperStep(h,1/60)};'+
   'window.market={width:CAMP_WIDTH,counters:CT,grills:GR,spawn:spawnGroup,riot:startRiot,act:()=>{updateSiteContact();doAct()},collide,'+
-  'cashierSites:CT.map(c=>PM[c.cashierId]),flights:()=>flies,step:()=>update(1/30),pauseArrivals:()=>{gInt=Infinity;evT=Infinity}};'+
+  'cashierSites:CT.map(c=>PM[c.cashierId]),bench:SUSHI,site:PM.sushi,dock:SRC[2],'+
+  'flights:()=>flies,step:()=>update(1/30),pauseArrivals:()=>{gInt=Infinity;evT=Infinity}};'+
   'window.strike=on=>{ev=on?{type:"strike",on:true}:{type:null}};}',sandbox);
 const {__fc:f,tick,strike,market}=sandbox.window;
 const advance=n=>{for(let j=0;j<n;j++)tick()};
@@ -209,3 +210,84 @@ assert.equal(line.at(-1).st,'leave');assert.ok(line.at(-1).angry);
 market.riot();stepMarket(9);
 assert.ok(line.every(c=>c.angry&&c.dead));assert.equal(f.G.earned,0);
 console.log('Buyer routes passed for both windows, all four lanes, purchases, timeouts and evacuations.');
+
+// Make and sell the first tray using the same walk-on pads as a player.
+const south=market.counters[1],bench=market.bench;
+const southKitchen={...southOpen,line2:0,hole3:1};
+openMarket(southKitchen);
+f.G.money=2400;
+standAt([market.site.x,market.site.y]);
+for(let i=0;i<20;i++)market.act();
+assert.equal(f.G.money,0);assert.equal(f.G.un.sushi,1);
+market.spawn(4,12,{want:1,patAbs:90});
+assert.ok(f.cust().every(c=>c.dish==='c'),'wait for the first tray before advertising sushi');
+f.G.src[2]=2;
+standAt([market.dock.x,market.dock.y]);market.act();market.act();
+standAt(bench.in);market.act();market.act();
+assert.equal(f.G.sushi.raw,2);assert.equal(f.G.stack.length,0);
+standAt([12,25]);stepMarket(2.8);
+assert.equal(f.G.sushi.ready,0);
+f.load(JSON.parse(JSON.stringify(f.G)));market.pauseArrivals();
+stepMarket(.3);assert.equal(f.G.sushi.ready,1,'prep time survives a reload');
+standAt(bench.out);market.act();
+f.load(JSON.parse(JSON.stringify(f.G)));market.pauseArrivals();
+assert.deepEqual(Array.from(f.G.stack),['s'],'carry a tray across reload');
+standAt(north.pad);market.act();assert.equal(f.G.stack.length,1);
+standAt(south.pad);market.act();assert.equal(f.G.sushi.stock,1);assert.ok(f.G.sushi.open);
+assert.deepEqual(Array.from(f.G.ctr),[0,0]);
+stepMarket(3);assert.equal(f.G.sushi.ready,1);
+market.spawn(16,12,{patAbs:90});
+const orders=Array.from(f.cust());
+assert.ok(orders.filter(c=>c.k===0).every(c=>c.dish==='c'));
+assert.deepEqual(orders.filter(c=>c.k===1).map(c=>c.dish),['s','c','c','c','s','c','c','c']);
+assert.ok(orders.filter(c=>c.dish==='s').every(c=>c.want===1));
+console.log('PASS buying the sushi table, preparing salmon, carrying trays, first stocking and mixed menus');
+
+for(const southCashier of [false,true]){
+  openMarket({...southKitchen,boat:1,sushi:1,cashier:1,cashier2:+southCashier});
+  const state=f.G;
+  state.sushi.open=true;state.ctr=[20,20];
+  standAt([12,25]);
+  market.spawn(10,12,{want:1,patAbs:90});
+  const guests=Array.from(f.cust()),atSouth=guests.filter(c=>c.k===1);
+  const waiting=atSouth.filter(c=>c.dish==='s');
+  stepMarket(12);
+  assert.equal(waiting.length,2);
+  assert.ok(waiting.every(c=>c.st==='pickup'&&c.x>south.x1&&c.y>south.y1));
+  assert.ok(atSouth.filter(c=>c.dish==='c').every(c=>c.got===1),'grill sales pass waiting sushi orders');
+  assert.equal(state.winter.sold,8);
+  assert.equal(state.ctr[1],17);
+  state.stack=['s'];standAt(south.pad);market.act();stepMarket(1.5);
+  assert.equal(waiting[0].got,1);assert.equal(waiting[1].got,0,'oldest matching order gets the tray');
+  assert.equal(state.sushi.stock,0);assert.equal(state.ctr[1],17);
+  assert.equal(state.winter.sold,9);assert.equal(state.earned,50);
+  assert.equal(state.money,southCashier?50:25);
+  assert.equal(state.cash[1],southCashier?0:25);
+  waiting[1].pat=.01;stepMarket(.2);
+  assert.ok(waiting[1].angry);assert.equal(state.sushi.stock,0);assert.equal(state.earned,50);
+  assert.equal(state.winter.sold,9);
+}
+// A grilled-fish shortage must also leave the south sushi window moving.
+openMarket({...southKitchen,sushi:1});
+f.G.sushi.open=true;f.G.sushi.next=1;f.G.sushi.stock=1;
+market.spawn(8,12,{want:1,patAbs:90});stepMarket(12);
+const grilledWaiters=Array.from(f.cust()).filter(c=>c.k===1&&c.dish==='c');
+assert.ok(grilledWaiters.every(c=>c.st==='pickup'&&c.y<south.y0));
+assert.equal(f.G.cash[1],10);assert.equal(f.G.sushi.stock,0);
+f.G.ctr[1]=1;stepMarket(2);assert.equal(grilledWaiters[0].got,1);
+market.riot();stepMarket(12);assert.ok(grilledWaiters.every(c=>c.dead));
+console.log('PASS outside pickup in both shortage directions, first-come service, timeouts and separate cashiers');
+
+// A single free sushi shelf slot cannot be claimed twice, even with several servers.
+g=camp(1,{...southKitchen,sushi:1,server:1,server2:1,server3:1});
+g.sushi.stock=11;g.sushi.ready=4;g.gout[2]=4;
+advance(1800);
+assert.equal(g.sushi.stock,12);assert.equal(g.sushi.ready,3);
+assert.equal(g.ctr[0]+g.ctr[1],4);
+assert.ok(f.help().every(h=>!h.stack.length));
+g.sushi.stock-=3;advance(1400);assert.equal(g.sushi.stock,12);assert.equal(g.sushi.ready,0);
+openMarket({...southKitchen,sushi:1,runner3:1,server2:1});
+standAt([12,25]);stepMarket(100);
+assert.ok(f.G.sushi.open&&f.G.sushi.stock>0,'the south crew can supply, prepare and stock nigiri unaided');
+assert.ok(f.G.ctr[0]+f.G.ctr[1]>0,'the same crew keeps grilled fish moving');
+console.log('PASS sushi shelf capacity, server reservations and automatic two-food production');

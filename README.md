@@ -15,6 +15,8 @@ Use **V** or tap the camera button to cycle between Classic, Explorer (third per
 - Drag anywhere (or use the arrow keys / WASD) to walk.
 - Walk onto a dock to pick up raw fish, drop them on a grill's left spot, and pick up cooked fish on the right.
 - Stock the counter from inside the fence. Visitors leave cash on the green spot. The north cashier costs $400 and the south cashier costs $2,000. Each sends sales from their own window straight to your wallet.
+- Once the south counter opens, walk onto the $2,400 Sushi table pad. Bring raw fish to the blue mat. Each fish takes three seconds to become salmon nigiri. Collect trays from the green mat and take them to South Serve.
+- Stock the first tray to put sushi on the menu. One in four regular south customers orders sushi. Their order bubbles show the dish. When one runs out, buyers wait outside to one side while the other dish keeps selling. A tray starts at $10 and grilled fish at $5. Each counts as one portion for the daily target. The south dock runner can supply the table, and servers can deliver the trays.
 - Walk onto a marked pad to pay toward a building or equipment upgrade. Stay to finish, or step off and come back with more cash. Walk off and back on for the next equipment level. Gold markers open the next area.
 - Upgrade docks and grills on the spots next to them; hire runners, servers and guards.
 - Drop unwanted items in a trash bin.
@@ -27,11 +29,11 @@ Building the fishing boat starts Survival with 3 morale. Choose Relaxed in the m
 
 - Sell 40 fish to visitors on day 1. Sales by servers count. Targets increase over time and with new grills and counters. Each morning sets the target for the entire day.
 - Starting on day 2, complete a shore job each day. The quota rises to two on the south shore and three at Drift Bay, starting the next morning. On storm days the starred assignment must be one of the completed jobs. Tap the forecast to see the tasks.
-- Every third day brings a higher target and less patient visitors.
-- At dawn, lose 1 morale per missed goal and 1 each for riots and missed payroll, each counted once per day. A clean day restores 1 morale, up to 3.
+- Every third day brings a higher target and less patient visitors. A bear hunt is due from 36 seconds into the shift when a runner or server is on duty and the camp is clear of other events.
+- At dawn, lose 1 morale per missed goal and 1 each for riots, missed payroll and losing a worker to a bear. Each penalty counts once per day. A clean day restores 1 morale, up to 3.
 - At zero morale the camp closes. Retry from that morning or replay it in Relaxed mode.
 
-Run `node winter.test.cjs` for survival checks and `node server.test.cjs` for server routing.
+Run `node winter.test.cjs` for survival, bear hunts and evacuation checks. Run `node server.test.cjs` for cooking, orders, payments and crew routing.
 
 ## Beyond the cove
 
@@ -56,11 +58,14 @@ Each job pays once per day. Unfinished jobs carry over at dawn. Canceling a deli
 | Radio station | Complete the relay in 19 seconds | $1,450 |
 | Weather station | Survey the ridge in 13 seconds | $2,000 |
 | Field hospital | Retrieve supplies in 26 seconds | $2,200 |
-| Rescue base | Complete the evacuation in 27 seconds | $3,500 |
+| Rescue base | Pack rations at South Serve, then complete the evacuation route in 27 seconds | $3,500 |
+
+The evacuation needs six grilled fish and three sushi trays if the table is built when you take the job. A grill-only camp packs twelve grilled fish. Carry rations to South Serve or stand there to pack from its shelves. The clock starts when you reach the rescue base with a full supply. If the run times out, your rations stay packed for another attempt.
 
 ## Challenges
 
 - Visitors have patience bars. Angry visitors fill the mood bar, and when it is full they riot, steal fish and cash and knock over grills. Run into rioters to chase them off and stand next to a broken grill to fix it.
-- Random events that unlock as you level up: rush hours, VIP visitors, polar bear raids, blizzards, grill fires, seagull raids, frozen docks, sled orders, food critics and worker strikes.
+- Bear tracks mark the gate before a raid. Find the marked runner or server and bump the bear to drive it off. If it grabs the worker, a single bump frees them and saves their cargo. Guards slow the bear. A worker taken through the gate loses their load, is off duty for 90 seconds and costs 1 morale at dawn in Survival.
+- Other events unlock as you level up, including rush hours, VIP visitors, blizzards, grill fires, seagull raids, frozen docks, sled orders, food critics and worker strikes.
 
 Progress is saved in the browser (localStorage).
