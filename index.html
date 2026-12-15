@@ -89,7 +89,7 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 <div class="hud">
  <div class="hrow">
   <div class="pill" aria-label="Money"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#3fae52"/><rect x="6" y="10" width="20" height="12" rx="2.5" fill="#8be08f"/><circle cx="16" cy="16" r="3.6" fill="#3fae52"/></svg><b id="mn">$0</b></div>
-  <button class="pill" id="prog" aria-label="Camp progress. Tap to point at the next build spot."><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#ff6a2c"/><path d="M16 6l3 6.2 6.8 1-4.9 4.7 1.2 6.7L16 21.4l-6.1 3.2 1.2-6.7-4.9-4.7 6.8-1z" fill="#fff"/></svg><span><b id="lv">0/37</b><small id="nx">Next: Second spit</small></span></button>
+  <button class="pill" id="prog" aria-label="Camp progress. Tap to point at the next build spot."><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#ff6a2c"/><path d="M16 6l3 6.2 6.8 1-4.9 4.7 1.2 6.7L16 21.4l-6.1 3.2 1.2-6.7-4.9-4.7 6.8-1z" fill="#fff"/></svg><span><b id="lv">0/38</b><small id="nx">Next: Second spit</small></span></button>
   <span class="sp"></span>
   <button class="pill" id="menuB" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
  </div>
@@ -125,17 +125,6 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 <style>
 #campControls{position:absolute;z-index:2;inset-inline:8px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:6px;pointer-events:none}
 #campControls button{pointer-events:auto;touch-action:manipulation}
-#siteAction{min-height:48px;max-width:100%;border:1px solid #e8c593;border-radius:9px;background:#30251af2;color:#fff3dd;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding:6px 14px;text-align:left;box-shadow:0 2px 7px #16120844;font-family:system-ui,sans-serif}
-#siteAction[hidden]{display:none}
-#siteAction small{grid-column:1;font-size:11px;line-height:1.3}
-#siteAction strong{grid-column:1;font-size:15px;line-height:1.3}
-#siteAction kbd{grid-column:2;grid-row:1 / 3;border:1px solid #c9b39788;border-radius:4px;padding:2px 5px;font:600 11px system-ui}
-#siteAction:disabled{background:#353332d9;color:#f0dfc9;cursor:default}
-#siteAction:disabled kbd{visibility:hidden}
-@media(pointer:coarse){#siteAction kbd{display:none}}
-@media(max-width:440px){
- #game:has(#siteAction:not([hidden])):has(#ev:not([hidden])) #camera{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 135px)}
-}
 #weather{background:#12364bed;border:2px solid #99e2ef;color:white;padding:7px 20px;border-radius:20px;box-shadow:0 3px 10px #12243c40;white-space:nowrap}
 #weather.night{background:#252350;border-color:#b6adff}
 #sky{display:block;font-size:13px}#task{display:block;color:#ffe7a4;font-size:16px}
@@ -171,7 +160,6 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 <p class="note">Both options restore your camp from the start of the day. Relaxed turns off morale losses for this camp.</p>
 </div></div>
 <div id="campControls">
- <button id="siteAction" type="button" hidden aria-keyshortcuts="Space"><small id="siteName"></small><strong id="sitePrice"></strong><kbd aria-hidden="true">Space</kbd></button>
  <button id="weather" hidden><span id="sky"></span><span id="shift" hidden></span><b id="task"></b></button>
 </div>
 <div class="ov" id="journal" hidden><div class="panel" role="dialog" aria-label="Shore jobs">
@@ -185,7 +173,7 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 <section class="sheet" id="hireS" hidden aria-label="Hire workers"><h2>Hire workers<button class="x" data-close="hireS" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2><p class="note">One hire per role. The bunkhouse in Drift Bay opens a third slot. Permanent staff have their own posts and cost no wages. Extra hires draw pay every 30 seconds from both counters, then your wallet. Missed pay stops them until the next paid shift and costs 1 morale per day in Survival.</p><p class="note" id="wageL"></p><div id="hireL"></div></section>
 <section class="sheet" id="menu" hidden aria-label="Menu"><h2>Frozen Fish Camp<button class="x" id="menuX" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2>
  <p class="note">Tap the camera button or press V to cycle through Classic, Explorer and Aerial. In Explorer use WASD to walk and drag the mouse anywhere on the scene to look around. Q and E also turn. On touchscreens drag on the left to walk and on the right to look.</p>
- <ol class="steps"><li><i>1</i>Walk onto a dock to grab fresh fish.</li><li><i>2</i>Drop them on a grill’s left spot, then pick up the cooked fish on the right.</li><li><i>3</i>Stock the counter. Visitors buy the fish and leave cash.</li><li><i>4</i>Stop at a marked site, then tap its price or press Space to build or upgrade. You can contribute in installments.</li><li><i>5</i>Carrying something you can’t use? Walk onto a trash bin to drop it.</li><li class="r"><i>!</i>Serve visitors before their patience bar runs out. Angry visitors fill the mood bar, and when it’s full they riot.</li><li><i>6</i>Tap the Lv button to see your level goals, and the Hire button to choose up to two paid workers, one per role. A bunkhouse opens a third slot. Hired workers are paid wages every 30 seconds.</li><li class="r"><i>!</i>Watch for events: rush hours, VIP visitors, polar bear raids, blizzards and grill fires. Handle them well for big cash rewards.</li><li class="r"><i>!</i>Rioters steal fish and cash and knock over grills. Run into them to chase them off, then stand next to a broken grill to fix it.</li></ol>
+ <ol class="steps"><li><i>1</i>Walk onto a dock to grab fresh fish.</li><li><i>2</i>Drop them on a grill’s left spot, then pick up the cooked fish on the right.</li><li><i>3</i>Stock the counter. Visitors leave cash on its green spot. Hire a cashier there to send future sales to your wallet.</li><li><i>4</i>Walk onto a marked pad to pay toward a building or upgrade. Step off to pause and return to finish.</li><li><i>5</i>Carrying something you can’t use? Walk onto a trash bin to drop it.</li><li class="r"><i>!</i>Serve visitors before their patience bar runs out. Angry visitors fill the mood bar, and when it’s full they riot.</li><li><i>6</i>Tap the Lv button to see your level goals, and the Hire button to choose up to two paid workers, one per role. A bunkhouse opens a third slot. Hired workers are paid wages every 30 seconds.</li><li class="r"><i>!</i>Watch for events: rush hours, VIP visitors, polar bear raids, blizzards and grill fires. Handle them well for big cash rewards.</li><li class="r"><i>!</i>Rioters steal fish and cash and knock over grills. Run into them to chase them off, then stand next to a broken grill to fix it.</li></ol>
  <button class="btn alt" id="ruleset">Survival</button><p id="ruleHelp" class="note"></p>
  <p class="note" id="savest">Progress is saved on this device.</p>
  <div class="acts"><button class="btn alt" id="sound">Sound off</button><button class="btn alt" id="reset">Start a new camp</button></div>
@@ -214,6 +202,19 @@ const KEY='frozen-fish-camp-v1';
 const CAMP_WIDTH=16;
 const INLAND_PATH_X=12;
 const COUNTER_X=CAMP_WIDTH;
+const CT=[
+ {qy:6.5,cashY:8.65,gw:[CAMP_WIDTH-.3,8.9],gy:[5,9.75],need:'',cashierId:'cashier'},
+ {qy:25.5,cashY:27.1,gw:[CAMP_WIDTH-.3,27.5],gy:[24,28],need:'counter2',cashierId:'cashier2'}
+].map(({cashY,...c})=>({...c,
+ x0:COUNTER_X-.5,x1:COUNTER_X+.5,y0:c.qy-1.5,y1:c.qy+1.5,
+ pad:[COUNTER_X-1.3,c.qy],cash:[COUNTER_X-1.3,cashY],
+ cashier:[COUNTER_X-1.04,c.qy-1.13],till:[COUNTER_X-.14,c.qy-1.13]
+}));
+const trayY=(counter,column)=>counter.qy-.45+column*.65;
+function cashierUpgrade(counter,name,cost,req){
+ const [x,y]=counter.cashier;
+ return {id:counter.cashierId,n:name,p:cost,x:x-1.2,y,ic:'bill',req,d:'Sends sales from this window to your wallet'};
+}
 const PADS=[
  {id:'spit2',n:'Second spit',p:25,x:6,y:5.2,ic:'steak',d:'Grill two fish at once'},
  {id:'boat',n:'Fishing boat',p:60,x:1.35,y:4.7,ic:'boat',req:'spit2',d:'Fish arrive twice as fast'},
@@ -224,7 +225,7 @@ const PADS=[
  {id:'server',n:'Server',p:220,x:8,y:11,ic:'person',req:'board',d:'A helper stocks the counter'},
  {id:'guard',n:'Camp guard',p:300,x:14.15,y:4.05,ic:'shield',req:'board',d:'Chases rioters out of the camp'},
  {id:'heater',n:'Warm brazier',p:300,x:14.15,y:1.45,ic:'flame',req:'server',d:'Warms nights and lifts demand'},
- {id:'cashier',n:'Cashier',p:400,x:10.25,y:10.55,ic:'bill',req:'heater',d:'Cash goes straight to you'},
+ cashierUpgrade(CT[0],'North counter cashier',400,'heater'),
  {id:'expand',n:'Expand the camp',p:600,x:14.15,y:10.6,ic:'expand',req:'server',d:'Opens new ground to build on'},
  {id:'hole2',n:'Ice-fishing hut',p:500,x:2.3,y:14.5,ic:'fish',req:'expand',d:'A second dock full of fish'},
  {id:'grill2',n:'Big grill',p:750,x:6,y:14.5,ic:'flame',req:'hole2',d:'Cooks three fish at once'},
@@ -234,7 +235,8 @@ const PADS=[
  {id:'expand2',n:'Expand south',p:1500,x:14.15,y:18.6,ic:'expand',req:'furnace',d:'More shore and a second gate'},
  {id:'hole3',n:'Seal rock dock',p:1200,x:2.3,y:22.5,ic:'fish',req:'expand2',d:'A third dock full of fish'},
  {id:'grill3',n:'Fire pit grill',p:1600,x:6,y:22.5,ic:'flame',req:'hole3',d:'Cooks three fish at once'},
- {id:'counter2',n:'Second counter',p:2000,x:COUNTER_X-1.3,y:25.5,ic:'counter',req:'grill3',d:'Opens the south gate to more visitors'},
+ {id:'counter2',n:'Second counter',p:2000,x:CT[1].pad[0],y:CT[1].pad[1],ic:'counter',req:'grill3',d:'Opens the south gate to more visitors'},
+ cashierUpgrade(CT[1],'South counter cashier',2000,'counter2'),
  {id:'runner3',n:'Third runner',p:1800,x:3.3,y:25.2,ic:'person',req:'counter2',d:'A helper for the fire pit'},
  {id:'server2',n:'Second server',p:2200,x:14.15,y:21.8,ic:'person',req:'runner3',d:'A helper for the second counter'},
  {id:'expand3',n:'Expand to the cove',p:4000,x:5.6,y:26.7,ic:'expand',req:'server2',d:'Opens the smokehouse and the path to Drift Bay'},
@@ -265,9 +267,6 @@ const GR=[
  {x0:5,y0:13.3,x1:7,y1:15.7,in:[4,14.5],out:[8,14.5],need:'grill2',base:3,pb:300,rp:[6,12.4]},
  {x0:5,y0:21.3,x1:7,y1:23.7,in:[4,22.5],out:[8,22.5],need:'grill3',base:3,pb:600,rp:[6,20.4]},
  {x0:5,y0:29.3,x1:7,y1:31.7,in:[4,30.5],out:[8,30.5],need:'grill4',base:4,pb:1200,rp:[6,28.4]}];
-const CT=[
- {x0:COUNTER_X-.5,y0:5,x1:COUNTER_X+.5,y1:8,pad:[COUNTER_X-1.3,6.5],cash:[COUNTER_X-1.3,8.65],qy:6.5,gw:[CAMP_WIDTH-.3,8.9],gy:[5,9.75],need:''},
- {x0:COUNTER_X-.5,y0:24,x1:COUNTER_X+.5,y1:27,pad:[COUNTER_X-1.3,25.5],cash:[COUNTER_X-1.3,27.1],qy:25.5,gw:[CAMP_WIDTH-.3,27.5],gy:[24,28],need:'counter2'}];
 const serverSpawn=[0,1,1,3],grillWait=GR.map(()=>0),GH=[[PM.guard.x-.8,PM.guard.y+.7],[PM.tower.x-.8,PM.tower.y+.8]];
 const BOAT=[-3.3,5.2];
 const SLED=[1,9],PAYDAY_INIT=30;
@@ -554,11 +553,6 @@ const counterSpr=()=>spr('ctr',4.4,3.7,2.2,2.35,()=>{
  for(let x=-.5+.33;x<.5;x+=.33)line(P(x,1.5,.02),P(x,1.5,.76),'rgba(110,55,20,.28)',Math.max(1,.03*s));
  bx(-.6,-1.6,.6,1.6,.78,.12,'#efc489',.5);
 });
-const cashSpr=()=>spr('cashier',3,2.8,1.9,1.7,()=>{
- shade(ox-.5*s,oy,.8*s,.4*s,.25);
- bx(-.95,-.45,-.45,.45,0,.7,'#d48443',.3);bx(-.9,-.3,-.55,.1,.7,.24,'#5d6b78',.3);
- const [a,b]=P(-.7,.28,.7);drawBill(a,b,s*.8);
-});
 const boardSpr=()=>spr('board',3,3.7,1.5,2.8,()=>{
  shade(ox+.1*s,oy,.9*s,.4*s,.25);
  for(const yy of [-.55,.55])bx(-.06,yy-.06,.06,yy+.06,0,1.6,'#c97a3f',.25);
@@ -673,10 +667,16 @@ function grill(i){
 }
 function counter(k){
  const c=CT[k],cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;blit(counterSpr(),cx,cy);
- const cols=[cy-.85,cy,cy+.85],n=G.ctr[k];
- for(let j=0;j<3;j++){const q=Math.min(10,Math.floor(n/3)+(j<n%3?1:0));const [px,py]=P(cx,cols[j],.92);for(let m=0;m<q;m++)steak(px,py-m*.15*s,s)}
+ if(has(c.cashierId)){
+  const [x,y]=c.till;
+  bx(x-.23,y-.25,x+.21,y+.25,.90,.12,'#415b58');
+  bx(x-.06,y-.21,x+.14,y+.20,1.02,.23,'#334540');
+  bx(x-.08,y-.15,x-.04,y+.14,1.13,.08,'#8de4bd');
+  for(const dy of [-.12,0,.12])bx(x-.18,y+dy-.025,x-.11,y+dy+.025,1.02,.025,'#cfdbcb');
+ }
+ const n=G.ctr[k];
+ for(let j=0;j<3;j++){const q=Math.min(10,Math.floor(n/3)+(j<n%3?1:0));const [px,py]=P(cx,trayY(c,j),.92);for(let m=0;m<q;m++)steak(px,py-m*.15*s,s)}
 }
-function cashier(){const p=PM.cashier;blit(cashSpr(),p.x,p.y);person({x:p.x,y:p.y,face:-1},'#3f9b57','#2f8445')}
 function board(){const p=PM.board;blit(boardSpr(),p.x-1,p.y)}
 function heater(){const p=PM.heater;blit(heaterSpr(),p.x,p.y);const [a,b]=P(p.x,p.y,.64);for(let k=-1;k<=1;k++)flame(a+k*.2*s,b,.62*s*(.85+.2*Math.sin(T*9+k*2)))}
 function tea(){const p=PM.tea;blit(teaSpr(),p.x,p.y);for(let k=0;k<3;k++){const t=(T*.6+k/3)%1,[a,b]=P(p.x,p.y-.1,1.15+t*.7);circ(a+Math.sin(t*6)*.1*s,b,(.06+t*.13)*s,`rgba(255,255,255,${.7*(1-t)})`)}}
@@ -754,7 +754,6 @@ function obst(){
  const q=id=>PM[id];
  b('heater',q('heater').x-.45,q('heater').y-.45,q('heater').x+.45,q('heater').y+.45);
  b('furnace',q('furnace').x-1.05,q('furnace').y-1.05,q('furnace').x+1.05,q('furnace').y+1.05);
- b('cashier',q('cashier').x-.95,q('cashier').y-.45,q('cashier').x-.45,q('cashier').y+.45);
  b('tea',q('tea').x-.5,q('tea').y-.45,q('tea').x+.5,q('tea').y+.45);
  b('guard',q('guard').x-.42,q('guard').y-.42,q('guard').x+.42,q('guard').y+.42);
  b('tower',q('tower').x-.6,q('tower').y-.6,q('tower').x+.6,q('tower').y+.6);
@@ -769,6 +768,17 @@ function collide(){
   if(G.px>x0&&G.px<x1&&G.py>y0&&G.py<y1){const dl=G.px-x0,dr=x1-G.px,du=G.py-y0,dd=y1-G.py,m=Math.min(dl,dr,du,dd);if(m===dl)G.px=x0;else if(m===dr)G.px=x1;else if(m===du)G.py=y0;else G.py=y1}
  }
 }
+const sitePanels=['up','menu','hireS','lvS','journal','dec','ov','lvO','lost'];
+const atSite=(site,radius=.63)=>Math.hypot(G.px-site.x,G.py-site.y)<=radius;
+const atBoard=()=>has('board')&&atSite(PM.board);
+let wasAtBoard=false;
+
+function updateSiteContact(){
+ if(G.purchaseHold&&!atSite(G.purchaseHold,.8))G.purchaseHold=null;
+ const boardHere=atBoard()&&$('hireS').hidden&&$('lvS').hidden;
+ if(boardHere!==wasAtBoard){wasAtBoard=boardHere;$('up').hidden=!boardHere;upH=''}
+}
+
 function doAct(){
  const st=G.stack,top=st[0]||null,n=st.length;
  for(let i=0;i<4;i++){if(!srcOn(i))continue;const S=SRC[i];
@@ -781,83 +791,32 @@ function doAct(){
   if(onPad(c.cash)){if(G.cash[k]>0){const a=Math.min(G.cash[k],Math.max(5,Math.ceil(G.cash[k]/8)));G.cash[k]-=a;G.money+=a;if(!G.cash[k])chime(740,988);fly('$',[c.cash[0],c.cash[1],.3],()=>[G.px,G.py,1.3],.2)}return}}
  if(ev.type==='sled'&&onPad(SLED)){if(top==='c'){st.pop();ev.got++;fly('c',stackPt(),[-.45,SLED[1],.6],.25,.8);if(ev.got>=ev.need)endEvent(true)}return}
  for(const b of BINS)if(Ymax()>=b[2]&&onPad(b)){if(n){st.pop();fly(top,stackPt(),[b[0]-.45,b[1]-.45,.9],.2,.6)}return}
-}
-
-// Carrying, cooking and serving use walk-on pads. Spending requires a separate input.
-const SITE_RANGE=1;
-const sitePanels=['up','menu','hireS','lvS','journal','dec','ov','lvO','lost'];
-const siteButton=$('siteAction');
-const atSite=(point,radius=SITE_RANGE)=>Math.hypot(G.px-point.x,G.py-point.y)<=radius;
-const dollars=amount=>'$'+amount.toLocaleString('en-US');
-let displayedOffer=null, pressedOffer=null, completedAt=null;
-
-function nearbyOffer(){
- if(document.hidden||pl.mv||sitePanels.some(id=>!$(id).hidden))return null;
- if(completedAt&&atSite(completedAt,1.25))return null;
- if(has('board')&&atSite(PM.board))return {pad:PM.board,openBoard:true};
+ // The payment area follows the edge of the painted pad.
+ if(G.purchaseHold||G.money<=0||document.hidden||sitePanels.some(id=>!$(id).hidden))return;
  const pad=[...avail(),...rpads()].find(p=>atSite(p));
- if(!pad)return null;
- const due=pad.p-(G.paid[pad.id]||0);
- return {pad,due,amount:Math.min(G.money,due)};
-}
-
-function refreshSiteAction(){
- displayedOffer=nearbyOffer();
- siteButton.hidden=!displayedOffer;
- if(!displayedOffer)return;
- const {pad,due,amount,openBoard}=displayedOffer;
- let label='Open upgrades';
- if(!openBoard){
-  const upgrade=pad.gi!==undefined||pad.di!==undefined;
-  if(amount===due)label=(upgrade?'Upgrade for ':pad.ic==='expand'?'Expand for ':'Build for ')+dollars(due);
-  else if(amount>0)label='Put '+dollars(amount)+' toward '+dollars(due);
-  else label=dollars(due)+' needed';
+ if(!pad)return;
+ const paid=G.paid[pad.id]||0;
+ const amount=Math.min(G.money,pad.p-paid,Math.ceil(pad.p/18));
+ if(amount<=0)return;
+ G.money-=amount;
+ G.paid[pad.id]=paid+amount;
+ fly('$',stackPt(),[pad.x,pad.y,.1],.22,.5);
+ if(G.paid[pad.id]<pad.p){
+  if(!G.money)save();
+  return;
  }
- if($('siteName').textContent!==pad.n)$('siteName').textContent=pad.n;
- if($('sitePrice').textContent!==label)$('sitePrice').textContent=label;
- siteButton.disabled=!openBoard&&amount<=0;
- siteButton.title=pad.d;
+ // Some pads sell several levels or unlock another purchase in the same spot.
+ G.purchaseHold={x:pad.x,y:pad.y};
+ if(pad.gi===undefined&&pad.di===undefined){unlock(pad);return}
+ if(pad.gi!==undefined)G.gl[pad.gi]++;
+ else G.dl[pad.di]++;
+ G.lp.build++;
+ delete G.paid[pad.id];
+ burst(pad.x,pad.y);
+ toast(pad.n+'!');
+ save();
 }
 
-function useSite(quote){
- const current=nearbyOffer();
- if(!quote||!current||current.pad.id!==quote.pad.id||current.openBoard!==quote.openBoard)return;
- const pad=current.pad;
- if(current.openBoard){
-  $('up').hidden=false;
-  upH='';
- }else{
-  // Honor the exact amount shown when this press began, even if income arrives.
-  if(current.due!==quote.due||quote.amount<=0||G.money<quote.amount)return;
-  G.money-=quote.amount;
-  G.paid[pad.id]=(G.paid[pad.id]||0)+quote.amount;
-  fly('$',stackPt(),[pad.x,pad.y,.1],.22,.5);
-  if(G.paid[pad.id]===pad.p){
-   completedAt=pad;
-   if(pad.gi!==undefined||pad.di!==undefined){
-    if(pad.gi!==undefined)G.gl[pad.gi]++;
-    else G.dl[pad.di]++;
-    G.lp.build++;
-    delete G.paid[pad.id];
-    burst(pad.x,pad.y);
-    toast(pad.n+'!');
-   }else{
-    unlock(pad);
-   }
-  }else{
-   toast(dollars(current.due-quote.amount)+' left for '+pad.n);
-  }
-  save();
- }
- refreshSiteAction();
-}
-
-siteButton.addEventListener('pointerdown',()=>{pressedOffer=displayedOffer});
-siteButton.addEventListener('pointercancel',()=>{pressedOffer=null});
-siteButton.addEventListener('click',e=>{
- useSite(e.detail?pressedOffer:displayedOffer);
- pressedOffer=null;
-});
 $('closeBoard').addEventListener('click',()=>{$('up').hidden=true;cv.focus({preventScroll:true})});
 
 function leaveQueue(c,angry=false){
@@ -870,8 +829,9 @@ function leaveQueue(c,angry=false){
 function pay(c){
  if(survival())G.winter.sold+=c.want;
  let v=c.want*price();if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;leaveQueue(c);G.earned+=v;G.anger=Math.max(0,G.anger-(survival()?2.5:4));
- if(has('cashier')){G.money+=v;fly('$',[c.x,c.y,1.3],[PM.cashier.x,PM.cashier.y,1.4],.35)}
- else{G.cash[c.k]+=v;for(let q=0;q<Math.min(5,c.want+1);q++)fly('$',[c.x,c.y,1.3],[CT[c.k].cash[0],CT[c.k].cash[1],.3],.32+q*.06)}
+ const counter=CT[c.k];
+ if(has(counter.cashierId)){G.money+=v;fly('$',[c.x,c.y,1.3],[...counter.till,1.26],.35)}
+ else{G.cash[c.k]+=v;for(let q=0;q<Math.min(5,c.want+1);q++)fly('$',[c.x,c.y,1.3],[...counter.cash,.3],.32+q*.06)}
  floats.push({x:c.x,y:c.y,z:2.6,s:'+$'+v,t:0});
  if((c.vip||c.critic)&&ev.ref===c)endEvent(true);
 }
@@ -1194,9 +1154,8 @@ function update(dt){
   if(!G.moved){$('steer').hidden=true;G.moved=true;$('hint').hidden=true}
  }else{pl.mv=false;if(mode===1)walkAngle*=Math.exp(-dt*10)}
  collide();coastStep(dt);if(G.winter?.closed)return;
+ updateSiteContact();
  if((actT-=dt)<=0){actT=.065;doAct()}
- if(completedAt&&!atSite(completedAt,1.25))completedAt=null;
- if(!$('up').hidden&&!atSite(PM.board,1.25))$('up').hidden=true;
  for(let i=0;i<4;i++){if(!srcOn(i)||frozen(i))continue;srcT[i]+=dt;jerk[i]=Math.max(0,jerk[i]-dt*2);
   if(srcT[i]>=srate(i)){srcT[i]=0;if(G.src[i]<scap(i)){G.src[i]++;const fb=i===0&&has('boat')&&(boatFlip=!boatFlip);fly('f',fb?[BOAT[0]-1.5,BOAT[1]+.9,0]:[-4.5,SRC[i].py+.5,0],[SRC[i].x,SRC[i].y,.3],.6,2.2);if(!fb)jerk[i]=.5}}}
  for(let i=0;i<4;i++){if(!grOn(i))continue;
@@ -1581,11 +1540,16 @@ function render(){
   if(srcOn(i)){const [x0,y0,x1,y1]=SRC[i].cr,cx=(x0+x1)/2,cy=(y0+y1)/2;add(cx+cy,cx,cy,()=>pop(SRC[i].need,cx,cy,()=>crate(i)));add(-2.7+SRC[i].py,-2.7,SRC[i].py,()=>fisher(i));add(SRC[i].x+SRC[i].y-.4,SRC[i].x,SRC[i].y,()=>pile(SRC[i].x,SRC[i].y,'f',G.src[i],Math.ceil(scap(i)/4)))}
   if(grOn(i)){const r=GR[i],cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2;add(cx+cy,cx,cy,()=>pop(r.need,cx,cy,()=>grill(i)));add(r.in[0]+r.in[1]-.4,r.in[0],r.in[1],()=>pile(r.in[0],r.in[1],'f',G.gin[i],10));add(r.out[0]+r.out[1]-.4,r.out[0],r.out[1],()=>pile(r.out[0],r.out[1],'c',G.gout[i],8))}
  }
- for(let k=0;k<2;k++)if(ctOn(k)){const c=CT[k],cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;add(cx+cy,cx,cy,()=>pop(c.need,cx,cy,()=>counter(k)));add(c.cash[0]+c.cash[1]-.4,c.cash[0],c.cash[1],()=>pile(c.cash[0],c.cash[1],'$',Math.ceil(G.cash[k]/5),12))}
+ for(let k=0;k<2;k++)if(ctOn(k)){const c=CT[k],cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;add(cx+cy,cx,cy,()=>pop(c.need,cx,cy,()=>counter(k)));add(c.cash[0]+c.cash[1]-.4,c.cash[0],c.cash[1],()=>pile(c.cash[0],c.cash[1],'$',Math.ceil(G.cash[k]/5),12));
+  if(has(c.cashierId)){
+   const [x,y]=c.cashier;
+   add(x+y,x,y,()=>person({x,y,face:1},'#3f9b57','#2f8445'));
+  }
+ }
  if(has('line2'))for(let k=0;k<2;k++)if(ctOn(k))for(let x=COUNTER_X+1.3;x<COUNTER_X+7.7;x+=1.25){const y=CT[k].qy;add(x+y,x,y,()=>{shade(...P(x+.05,y+.03),.18*s,.09*s,.3);cyl(x,y,.07,0,.6,'#ffe07a','#a8790a','#fff1b0');if(x+1.25<COUNTER_X+7.7){const a=P(x,y,.52),b=P(x+1.25,y,.52);g.strokeStyle='#c92a22';g.lineWidth=.08*s;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+.16*s,b[0],b[1]);g.stroke()}})}
  for(const b of BINS)if(Y>=b[2]){const x=b[0]-.45,y=b[1]-.45;add(x+y,x,y,()=>{const [a,c]=P(x,y);shade(a+.05*s,c+.03*s,.45*s,.22*s,.3);cyl(x,y,.3,0,.62,'#b3bfc9','#58646e','#2f363d');const [a2,c2]=P(x,y,.62);ell(a2,c2-.03*s,.42*s,.24*s,'#8794a0');ell(a2-.05*s,c2-.07*s,.3*s,.14*s,'#a2aebb');ell(a2,c2-.1*s,.12*s,.06*s,'#5d6a75')})}
  const st=(id,fn,dx=0)=>{if(has(id)){const p=PM[id];add(p.x+dx+p.y,p.x+dx,p.y,()=>pop(id,p.x+dx,p.y,fn))}};
- st('board',board,-1);st('heater',heater);st('cashier',cashier);st('furnace',furnace);st('tea',tea);st('guard',booth);st('tower',tower);st('lighthouse',lighthouse);
+ st('board',board,-1);st('heater',heater);st('furnace',furnace);st('tea',tea);st('guard',booth);st('tower',tower);st('lighthouse',lighthouse);
  for(const p of PADS)if(p.color)st(p.id,()=>{
   const {x,y,color}=p;
   bx(x-1,y-.8,x+1,y+.8,0,1.5,color);
@@ -1664,7 +1628,7 @@ function hud(){
  }
 }
 const UIC={steak:'<ellipse cx="22" cy="25" rx="13" ry="7.5" fill="#c45f2f"/><ellipse cx="22" cy="22" rx="13" ry="7.5" fill="#fff1e4"/><ellipse cx="22" cy="22" rx="10.5" ry="5.8" fill="#f2793f"/>',boot:'<path d="M15 10h10v14l8 3c2 .8 3 2.4 3 4.5V34H11V14c0-2.2 1.8-4 4-4z" fill="#8a5a35"/><path d="M11 30h25v4H11z" fill="#f6efe6"/>',bill:'<path d="M22 13l14 8-14 8-14-8z" fill="#57c063"/><path d="M22 17l7 4-7 4-7-4z" fill="#8fe394"/>',person:'<circle cx="22" cy="15" r="6" fill="#2f9e8f"/><path d="M10 34a12 12 0 0 1 24 0z" fill="#2f9e8f"/>'};
-$('upl').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b||b.disabled||$('up').hidden||!atSite(PM.board,1.25))return;const u=UPS.find(x=>x.id===b.dataset.u),l=G.up[u.id],c=u.c(l);if(l>=u.max||G.money<c)return;G.money-=c;G.up[u.id]++;G.lp.build++;toast(u.n+' Lv '+(l+1));upH='';hud();save()});
+$('upl').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b||b.disabled||$('up').hidden||!atBoard())return;const u=UPS.find(x=>x.id===b.dataset.u),l=G.up[u.id],c=u.c(l);if(l>=u.max||G.money<c)return;G.money-=c;G.up[u.id]++;G.lp.build++;toast(u.n+' Lv '+(l+1));upH='';hud();save()});
 
 /* Alternate cameras share the simulation, saves and original HUD. */
 let mode=0,world=null,yaw=-.48,pitch=.198,look=null,walkAngle=0;
@@ -2253,7 +2217,17 @@ function makeWorld(B){
     box(COUNTER_X+side*.425,2.58,z,1,.088,3.43,snow,0,-side*.42);
    }
    }
-   for(let j=0;j<G.ctr[i];j++)fish(COUNTER_X-.04,1.13+Math.floor(j/3)*.146,z+(j%3-1)*.79,true,.24,.98);
+   if(has(r.cashierId)){
+    const [x,y]=r.till;
+    box(x,1.055,y,.46,.115,.51,'#415b58');
+    box(x+.07,1.23,y,.19,.24,.40,iron);
+    box(x-.031,1.25,y,.02,.108,.30,'#8de4bd');
+    for(const dz of [-.12,0,.12])box(x-.145,1.125,y+dz,.074,.025,.055,'#cfdbcb');
+    const [cx,cy]=r.cashier;
+    person3(cx,cy,Math.PI/2,'#3f9b57',false,0);
+    tag(cx,2.13,cy,'Cashier','#24543d');
+   }
+   for(let j=0;j<G.ctr[i];j++)fish(COUNTER_X-.04,1.13+Math.floor(j/3)*.146,trayY(r,j%3),true,.24,.98);
    const height=stock(r.cash,'$',G.cash[i]);
    pad(r.pad,'Serve '+G.ctr[i],'#e9913e');pad(r.cash,'$'+G.cash[i],'#16a84a',2,height+.41);
    if(has('line2'))for(let j=0;j<6;j++){
@@ -2310,23 +2284,22 @@ function makeWorld(B){
     log(x,h/2,z,.71,h,.71,id==='tower'?wood:snow);
     log(x,h*.64,z,.72,.64,.72,'#ad3b2a');if(between(x,z))continue;log(x,h,z,.94,.2,.94,iron);
     put(lights,x,h+.44,z,.61,.56,.61,'#ffdc78');put(cones,x,h+1.24,z,1,.78,1,'#a83922');
-   }else if(['guard','cashier','tea'].includes(id)){
-    const u=x-(id==='cashier'?.7:0);
-    for(let j=0;j<5;j++)box(u,.104+j*.18,z,.86,.17,.84,j%2?wood:'#ac7247');
-    box(u,.966,z,1.04,.12,1.02,bark);
-    for(const du of [-.389,.389])for(const dz of [-.38,.38])log(u+du,.96,z+dz,.053,1.92,.053,bark);
-    if(!between(u,z)||mode===1&&Math.abs((u-G.px)*Math.cos(yaw)+(z-G.py)*Math.sin(yaw))>.61){
+   }else if(id==='guard'||id==='tea'){
+    for(let j=0;j<5;j++)box(x,.104+j*.18,z,.86,.17,.84,j%2?wood:'#ac7247');
+    box(x,.966,z,1.04,.12,1.02,bark);
+    for(const du of [-.389,.389])for(const dz of [-.38,.38])log(x+du,.96,z+dz,.053,1.92,.053,bark);
+    if(!between(x,z)||mode===1&&Math.abs((x-G.px)*Math.cos(yaw)+(z-G.py)*Math.sin(yaw))>.61){
      for(const side of [-1,1]){
-      box(u+side*.303,1.93,z,.69,.09,1.29,id==='tea'?'#ac4736':'#2c6165',0,-side*.34);
-      box(u+side*.303,2,z,.7,.072,1.31,snow,0,-side*.34);
+      box(x+side*.303,1.93,z,.69,.09,1.29,id==='tea'?'#ac4736':'#2c6165',0,-side*.34);
+      box(x+side*.303,2,z,.7,.072,1.31,snow,0,-side*.34);
      }
-     lantern(u,1.64,z);
+     lantern(x,1.64,z);
     }
     if(id==='tea'){
-     orb(u,1.173,z,.18,.16,.167,iron);log(u,1.34,z,.081,.053,.08,bark);
-     for(const side of [-1,1])log(u+side*.272,1.119,z+.18,.069,.188,.069,snow);
-    }else box(u,1.15,z,.381,.241,.262,iron);
-    tag(u,2.28,z,p.n);
+     orb(x,1.173,z,.18,.16,.167,iron);log(x,1.34,z,.081,.053,.08,bark);
+     for(const side of [-1,1])log(x+side*.272,1.119,z+.18,.069,.188,.069,snow);
+    }else box(x,1.15,z,.381,.241,.262,iron);
+    tag(x,2.28,z,p.n);
    }
   }
   if(ev.type==='sled'){
@@ -2462,12 +2435,11 @@ function makeWorld(B){
    const state=unpaid&&h.a<0?'UNPAID':ev.type==='strike'&&ev.on&&h.kind!=='grd'?'STRIKE':'';
    const pt=state&&screen(h.x,2.19,h.y);if(pt)label(state,pt[0],pt[1],'#b72c29',true);
   }
-  let gd=guide();
-  if(gd&&displayedOffer&&gd[0][0]===displayedOffer.pad.x&&gd[0][1]===displayedOffer.pad.y)gd=null;
+  const gd=guide();
   const controlsTop=$('campControls').getBoundingClientRect().top;
   const cargoY=Math.min(H-86,controlsTop-18);
   const guideY=Math.min(H-116,cargoY-30);
-  if(!gd&&siteButton.hidden){
+  if(!gd){
    const near=[...avail(),...rpads()].find(p=>Math.hypot(G.px-p.x,G.py-p.y)<1.55);
    if(near){
     label(near.n+' $'+fmt(near.p-(G.paid[near.id]||0)),W/2,H-119,'#593823ef',true);
@@ -2592,12 +2564,6 @@ cv.addEventListener('pointermove',e=>{if(look&&look.id===e.pointerId){
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const endJoy=e=>{if(look?.id===e.pointerId)look=null;if(e.pointerId===joy.id){joy.on=false;joy.dx=joy.dy=0}};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
-addEventListener('keydown',e=>{
- if(e.code!=='Space'||siteButton.hidden||siteButton.disabled)return;
- if(e.target!==siteButton&&e.target.closest('button,input,textarea,select,[contenteditable]'))return;
- e.preventDefault();
- if(!e.repeat)useSite(displayedOffer);
-});
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
 addEventListener('keydown',e=>{const k=KM[e.code];if(e.code==='Escape')$('journal').hidden=true;if(k&&!e.target.closest('.sheet')){key[k]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)key[k]=0});
@@ -2649,7 +2615,7 @@ function reset(){
  $('steer').hidden=true;controlHint();
  tending=standing=0;fireGuide=false;$('journal').hidden=true;
  $('sound').textContent=G.sound?'Sound on':'Sound off';
- unpaid=false;soldR=kcap()*.5;soldAcc=0;soldT=0;custT=0;gInt=2;payT=PAYDAY;ev={type:null};evT=45;bear=null;gulls=[];hireH='';lvH='';$('dec').hidden=true;$('lvO').hidden=true;lastEvK='';cook=[[],[],[],[]];rep=[0,0,0,0];cust=[];riots=[];riot.on=false;flies=[];parts=[];floats=[];pops={};completedAt=pressedOffer=displayedOffer=null;pl.mv=false;siteButton.hidden=true;collide();rebuildHelpers();buildFence();camX=G.px;camY=G.py;lastMoney=-1;lastB=-1;lastMood='';upH='';$('up').hidden=true;$('hint').hidden=!!G.moved||!!mode;$('ov').hidden=!(G.lh&&!G.lhs);if(G.winter?.closed)showLoss()}
+ unpaid=false;soldR=kcap()*.5;soldAcc=0;soldT=0;custT=0;gInt=2;payT=PAYDAY;ev={type:null};evT=45;bear=null;gulls=[];hireH='';lvH='';$('dec').hidden=true;$('lvO').hidden=true;lastEvK='';cook=[[],[],[],[]];rep=[0,0,0,0];cust=[];riots=[];riot.on=false;flies=[];parts=[];floats=[];pops={};wasAtBoard=false;pl.mv=false;collide();rebuildHelpers();buildFence();camX=G.px;camY=G.py;lastMoney=-1;lastB=-1;lastMood='';upH='';$('up').hidden=true;$('hint').hidden=!!G.moved||!!mode;$('ov').hidden=!(G.lh&&!G.lhs);if(G.winter?.closed)showLoss()}
 
 /* ---------- boot ---------- */
 function resize(){W=cv.clientWidth;H=cv.clientHeight;DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);s=clamp(Math.min(W/15,H/12.5),20,44)}
@@ -2658,7 +2624,6 @@ let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(W){if(!document.hidden&&$('menu').hidden&&$('lost').hidden&&$('dec').hidden&&$('lvO').hidden&&$('journal').hidden&&$('ov').hidden)update(dt);
- refreshSiteAction();
  if(world){
   try{world()}catch(err){
    console.error(err);world=null;mode=0;$('scene').hidden=true;$('camera').textContent='Explorer';
