@@ -16,8 +16,10 @@ const sandbox = {document,window:el(),location:{protocol:'file:'},performance,
   setInterval:noop,setTimeout:noop,requestAnimationFrame:noop};
 vm.runInNewContext(source.slice(0,source.lastIndexOf('}'))+
   'window.tick=()=>{planServers(1/60);for(const h of help)helperStep(h,1/60)};'+
+  'window.market={width:CAMP_WIDTH,counters:CT,grills:GR,spawn:spawnGroup,riot:startRiot,act:doAct,collide,'+
+  'step:()=>update(1/30),pauseArrivals:()=>{gInt=Infinity;evT=Infinity}};'+
   'window.strike=on=>{ev=on?{type:"strike",on:true}:{type:null}};}',sandbox);
-const {__fc:f,tick,strike}=sandbox.window;
+const {__fc:f,tick,strike,market}=sandbox.window;
 const advance=n=>{for(let j=0;j<n;j++)tick()};
 function camp(n,un={}){
   f.load({v:1,un:{expand:1,grill2:1,...un},hire:{srv:n},money:0});
@@ -32,7 +34,7 @@ assert.ok(f.help().every(h=>!h.mv),'idle with empty grills');
 g=camp(1);
 g.gout[1]=2;tick();g.gout[0]=4;advance(15);
 assert.equal(f.help()[0].gi,1,'keep original pickup');
-g.gout[1]=0;advance(600);
+g.gout[1]=0;advance(900); // Four fish need two trips to the perimeter counter.
 assert.equal(g.ctr[0],4,'recover after player empties the selected grill');
 g=camp(1,{server:1,server3:1});
 g.ctr[0]=30;g.gout[0]=10;advance(180);
@@ -47,7 +49,7 @@ g.ctr[0]=27;advance(200);assert.equal(g.ctr[0],30);
 g=camp(1,{server:1});g.gout[0]=6;tick();f.payday();tick();
 assert.ok(f.unpaid()&&!f.help()[1].mv,'stop unpaid hires');
 strike(true);tick();assert.ok(f.help().every(h=>!h.mv),'stop on strike');
-strike(false);advance(610);assert.equal(g.ctr[0],6,'permanent server takes released stock');
+strike(false);advance(900);assert.equal(g.ctr[0],6,'permanent server takes released stock');
 g=camp(1,{server:1,server2:1,server3:1,server4:1,expand2:1,expand3:1,grill3:1,grill4:1,counter2:1});
 let stock=0,sold=0;
 for(let frame=0;frame<7200;frame++){
@@ -85,3 +87,72 @@ for(const permanent of [true,false]){
   assert.deepEqual(Array.from(g.gout.slice(1)),[0,0,0],'busy first grill must not starve distant grills');
 }
 console.log('All four grills covered by every server type, including busy and overflow cases.');
+
+function openMarket(un={}){
+  f.load({v:1,un,moved:true});
+  market.pauseArrivals();
+}
+function stepMarket(seconds){
+  for(let i=0;i<Math.ceil(seconds*30);i++){
+    const buyers=Array.from(f.cust(),c=>({c,x:c.x,leaving:c.st==='leave'}));
+    market.step();
+    for(const {c,x,leaving} of buyers){
+      assert.ok(c.x>=market.width+.5,'buyer must stay fully outside the fence');
+      if(leaving)assert.ok(c.x>=x-.001,'departing buyer must never turn back toward camp');
+    }
+  }
+}
+function standAt(point){
+  f.set(...point);market.collide();
+  assert.deepEqual([f.G.px,f.G.py],Array.from(point),'staff pad must be reachable from inside');
+}
+
+// Play a first sale, including carrying food from the grill and collecting the cash.
+openMarket();
+const north=market.counters[0],first=market.spawn(1,12,{want:2});
+stepMarket(4);
+assert.equal(first.st,'q');assert.ok(Math.abs(first.y-north.qy)<.06);
+assert.ok(first.x>north.x1&&first.x-north.x1<1,'buyer is within reach of the serving window');
+assert.ok(north.x0<market.width&&north.x1>market.width);
+f.G.gout[0]=2;standAt(market.grills[0].out);market.act();market.act();
+assert.equal(f.G.stack.length,2);
+standAt(north.pad);market.act();market.act();
+assert.equal(f.G.ctr[0],2);
+stepMarket(9);
+assert.equal(first.dead,true);assert.equal(first.got,2);
+assert.equal(f.G.ctr[0],0);assert.equal(f.G.cash[0],10);
+standAt(north.cash);stepMarket(1);assert.equal(f.G.money,10);
+
+// Exercise both lanes of each window with the same routing used by special visitors.
+const southOpen={spit2:1,expand:1,expand2:1,grill3:1,counter2:1,line2:1};
+openMarket(southOpen);
+const four=[{}, {rush:1}, {vip:1}, {critic:1}].map(type=>market.spawn(1,12,{want:1,...type}));
+stepMarket(4);
+assert.deepEqual(four.map(c=>[c.k,c.l]),[[0,0],[0,1],[1,0],[1,1]]);
+for(const c of four){
+  const counter=market.counters[c.k];
+  assert.ok(counter.x0<market.width&&counter.x1>market.width);
+  assert.ok(c.x>counter.x1&&c.x-counter.x1<1&&Math.abs(c.y-counter.qy)<1);
+}
+f.G.ctr=[2,2];stepMarket(.5);
+for(const c of four){
+  assert.equal(c.st,'leave');assert.equal(c.got,1);
+  const exitY=c.path[0][1],center=market.counters[c.k].qy;
+  assert.ok(c.l?exitY>c.y&&c.y>center:exitY<c.y&&c.y<center,'leave on own side of queue rope');
+}
+stepMarket(8);
+assert.deepEqual(Array.from(f.G.cash),[10,35]);
+assert.ok(four.every(c=>c.dead));assert.equal(f.cust().length,0);
+
+// A full line must evacuate safely, including a back-of-line customer who times out.
+openMarket({spit2:1});
+for(let i=0;i<4;i++)market.spawn(3,12,{patAbs:90});
+stepMarket(5);
+const line=Array.from(f.cust());
+assert.equal(line.length,12);
+for(let i=1;i<line.length;i++)assert.ok(line[i].x-line[i-1].x>.85);
+line.at(-1).pat=0;stepMarket(.1);
+assert.equal(line.at(-1).st,'leave');assert.ok(line.at(-1).angry);
+market.riot();stepMarket(9);
+assert.ok(line.every(c=>c.angry&&c.dead));assert.equal(f.G.earned,0);
+console.log('Buyer routes passed for both windows, all four lanes, purchases, timeouts and evacuations.');

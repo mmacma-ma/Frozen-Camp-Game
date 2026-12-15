@@ -213,7 +213,7 @@ const KEY='frozen-fish-camp-v1';
 /* ---------- world ---------- */
 const CAMP_WIDTH=16;
 const INLAND_PATH_X=12;
-const COUNTER_X=10.4;
+const COUNTER_X=CAMP_WIDTH;
 const PADS=[
  {id:'spit2',n:'Second spit',p:25,x:6,y:5.2,ic:'steak',d:'Grill two fish at once'},
  {id:'boat',n:'Fishing boat',p:60,x:1.35,y:4.7,ic:'boat',req:'spit2',d:'Fish arrive twice as fast'},
@@ -234,7 +234,7 @@ const PADS=[
  {id:'expand2',n:'Expand south',p:1500,x:14.15,y:18.6,ic:'expand',req:'furnace',d:'More shore and a second gate'},
  {id:'hole3',n:'Seal rock dock',p:1200,x:2.3,y:22.5,ic:'fish',req:'expand2',d:'A third dock full of fish'},
  {id:'grill3',n:'Fire pit grill',p:1600,x:6,y:22.5,ic:'flame',req:'hole3',d:'Cooks three fish at once'},
- {id:'counter2',n:'Second counter',p:2000,x:COUNTER_X,y:25.5,ic:'counter',req:'grill3',d:'Opens the south gate to more visitors'},
+ {id:'counter2',n:'Second counter',p:2000,x:COUNTER_X-1.3,y:25.5,ic:'counter',req:'grill3',d:'Opens the south gate to more visitors'},
  {id:'runner3',n:'Third runner',p:1800,x:3.3,y:25.2,ic:'person',req:'counter2',d:'A helper for the fire pit'},
  {id:'server2',n:'Second server',p:2200,x:14.15,y:21.8,ic:'person',req:'runner3',d:'A helper for the second counter'},
  {id:'expand3',n:'Expand to the cove',p:4000,x:5.6,y:26.7,ic:'expand',req:'server2',d:'Opens the smokehouse and the path to Drift Bay'},
@@ -266,8 +266,8 @@ const GR=[
  {x0:5,y0:21.3,x1:7,y1:23.7,in:[4,22.5],out:[8,22.5],need:'grill3',base:3,pb:600,rp:[6,20.4]},
  {x0:5,y0:29.3,x1:7,y1:31.7,in:[4,30.5],out:[8,30.5],need:'grill4',base:4,pb:1200,rp:[6,28.4]}];
 const CT=[
- {x0:COUNTER_X-.5,y0:5,x1:COUNTER_X+.5,y1:8,pad:[COUNTER_X-1.3,6.5],cash:[COUNTER_X-1.3,9.2],qy:6.5,gw:[CAMP_WIDTH-.3,7.4],gy:[5.25,9.75],need:''},
- {x0:COUNTER_X-.5,y0:24,x1:COUNTER_X+.5,y1:27,pad:[COUNTER_X-1.3,25.5],cash:[COUNTER_X-1.3,27.1],qy:25.5,gw:[CAMP_WIDTH-.3,25.8],gy:[23.4,27.95],need:'counter2'}];
+ {x0:COUNTER_X-.5,y0:5,x1:COUNTER_X+.5,y1:8,pad:[COUNTER_X-1.3,6.5],cash:[COUNTER_X-1.3,8.65],qy:6.5,gw:[CAMP_WIDTH-.3,8.9],gy:[5,9.75],need:''},
+ {x0:COUNTER_X-.5,y0:24,x1:COUNTER_X+.5,y1:27,pad:[COUNTER_X-1.3,25.5],cash:[COUNTER_X-1.3,27.1],qy:25.5,gw:[CAMP_WIDTH-.3,27.5],gy:[24,28],need:'counter2'}];
 const serverSpawn=[0,1,1,3],grillWait=GR.map(()=>0),GH=[[PM.guard.x-.8,PM.guard.y+.7],[PM.tower.x-.8,PM.tower.y+.8]];
 const BOAT=[-3.3,5.2];
 const SLED=[1,9],PAYDAY_INIT=30;
@@ -324,6 +324,8 @@ const demand=()=>Math.max(.15,Math.min(kcap()*dFac(),Math.max(survival()?Math.ma
 const avgWant=()=>(1+wantMax())/2;
 const gSize=()=>Math.min(7,1+Math.floor(Math.random()*3)+Math.floor(built()/5));
 const QMAX=12;
+const queueX=place=>CAMP_WIDTH+1.15+place*.95;
+const VISITOR_TRAIL_END=queueX(QMAX+2);
 const lanes=k=>has('line2')?[CT[k].qy-.75,CT[k].qy+.75]:[CT[k].qy];
 const laneY=c=>{const L=lanes(c.k);return L[Math.min(c.l||0,L.length-1)]};
 const wantMax=()=>Math.min(6,2+Math.floor(built()/3)+Math.floor((lvl()-1)/3));
@@ -344,7 +346,9 @@ function buildFence(){
 }
 let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
 const TREES=[],MOUNDS=[];
-const clear=(x,y)=>(x<CAMP_WIDTH+1.6&&y>-1.6&&y<53.6)||(x<27&&((y>3.6&&y<11.4)||(y>22.4&&y<30)));
+// Foreground evergreens need extra clearance to keep the serving windows visible.
+const visitorClearing=(x,y)=>x<VISITOR_TRAIL_END+2&&CT.some(c=>y>c.qy-3.6&&y<c.qy+8);
+const clear=(x,y)=>(x<CAMP_WIDTH+1.6&&y>-1.6&&y<53.6)||visitorClearing(x,y);
 for(let i=0;i<300&&TREES.length<70;i++){const x=1+rnd()*27,y=-12+rnd()*60;if(!clear(x,y))TREES.push({x,y,h:1.7+rnd()*1.3})}
 for(let i=0;i<120&&MOUNDS.length<30;i++){const x=1+rnd()*25,y=-10+rnd()*56;if(!clear(x,y))MOUNDS.push({x,y,r:.5+rnd()*.9})}
 const SWIM=Array.from({length:14},(_,i)=>({x:-1.8-((i*53)%5)*.9,y:i*3.4,sp:(i%2?1:-1)*(.5+(i%3)*.2),ph:i*1.7}));
@@ -856,9 +860,16 @@ siteButton.addEventListener('click',e=>{
 });
 $('closeBoard').addEventListener('click',()=>{$('up').hidden=true;cv.focus({preventScroll:true})});
 
+function leaveQueue(c,angry=false){
+ const side=has('line2')&&!c.l?-1:1;
+ const exitY=CT[c.k].qy+side*2.15;
+ c.st='leave';c.angry=angry;c.hp=0;
+ // Step sideways out of this lane, then walk away from camp.
+ c.path=[[c.x,exitY],[Math.max(VISITOR_TRAIL_END,c.x+1),exitY]];
+}
 function pay(c){
  if(survival())G.winter.sold+=c.want;
- let v=c.want*price();if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;c.st='leave';c.path=[[COUNTER_X+2.1,CT[c.k].qy+2.2],[20,CT[c.k].qy+2.35]];c.hp=0;G.earned+=v;G.anger=Math.max(0,G.anger-(survival()?2.5:4));
+ let v=c.want*price();if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;leaveQueue(c);G.earned+=v;G.anger=Math.max(0,G.anger-(survival()?2.5:4));
  if(has('cashier')){G.money+=v;fly('$',[c.x,c.y,1.3],[PM.cashier.x,PM.cashier.y,1.4],.35)}
  else{G.cash[c.k]+=v;for(let q=0;q<Math.min(5,c.want+1);q++)fly('$',[c.x,c.y,1.3],[CT[c.k].cash[0],CT[c.k].cash[1],.3],.32+q*.06)}
  floats.push({x:c.x,y:c.y,z:2.6,s:'+$'+v,t:0});
@@ -972,7 +983,7 @@ const tpos=([t,i])=>t==='ctr'?[CT[i].pad[0]+.25,CT[i].pad[1]-.3]:t==='cash'?CT[i
 function startRiot(){
  if(survival()&&!G.winter.riot){G.winter.riot=true;toast("Riot · 1 morale lost at dawn",1)}
  if(ev.type){ev={type:null};evT=40}bear=null;gulls=[];
- riot.on=true;riot.f=0;riot.m=0;cust.forEach(c=>{if(c.st==='q'){c.st='leave';c.angry=1;c.hp=0;c.path=[[20,CT[c.k].qy+2.2]]}});
+ riot.on=true;riot.f=0;riot.m=0;cust.forEach(c=>{if(c.st==='q')leaveQueue(c,true)});
  const n=Math.min(14,4+Math.floor(built()/3)),gates=[0,1].filter(ctOn),tl=targets();
  for(let i=0;i<n;i++){const k=gates[i%gates.length],cc=CC[i%CC.length],tg=i<2?(tl.find(t=>t[0]==='grill')||tl[0]):tl[Math.floor(Math.random()*tl.length)];
   riots.push({x:20+Math.random()*2,y:CT[k].gw[1]+Math.random()-.5,k,wait:i*.35,st:'in',tg,path:[CT[k].gw,tpos(tg)],t:1.3,loot:{f:0,m:0},face:-1,ph:0,mv:false,coat:cc[0],hood:cc[1],sp:2.9+Math.random()*.6})}
@@ -1011,7 +1022,8 @@ function spawnGroup(gs,cap,mod={}){
  let made=null;if(!qs.length)return made;
  for(let j=0;j<gs;j++){qs.sort((a,b)=>a.n-b.n);const q=qs[0];if(q.n>=cap)break;q.n++;const cc=mod.coat||CC[Math.floor(Math.random()*CC.length)];
   const want=mod.want||1+Math.floor(Math.random()*wantMax()),pm=mod.patAbs||patMax()*(mod.pat||1)*(.8+.07*want);
-  made={k:q.k,l:q.l,x:20+j*.8+(mod.x||0),y:lanes(q.k)[q.l]+Math.random()*.3-.15,want,got:0,st:'q',coat:cc[0],hood:cc[1],beard:Math.random()<.3,face:-1,ph:0,mv:false,t:.4,hp:0,pat:pm,pm,rush:!!mod.rush,vip:!!mod.vip,critic:!!mod.critic};cust.push(made)}
+  const arrivalX=Math.max(queueX(0)+7+j*.8,queueX(q.n-1)+1.2)+(mod.x||0);
+  made={k:q.k,l:q.l,x:arrivalX,y:lanes(q.k)[q.l]+Math.random()*.3-.15,want,got:0,st:'q',coat:cc[0],hood:cc[1],beard:Math.random()<.3,face:-1,ph:0,mv:false,t:.4,hp:0,pat:pm,pm,rush:!!mod.rush,vip:!!mod.vip,critic:!!mod.critic};cust.push(made)}
  return made;
 }
 const EVL={rush:1,vip:1,bear:2,blizzard:2,flare:3,gulls:3,freeze:4,sled:4,critic:5,strike:5};
@@ -1200,9 +1212,9 @@ function update(dt){
  }
  const qi={},calm=built()<1||riot.on;
  for(const c of cust){
-  if(c.st==='q'){const qk=c.k+'_'+(c.l||0),idx=qi[qk]=(qi[qk]??-1)+1,ct=CT[c.k],ly=laneY(c),arrived=moveTo(c,COUNTER_X+1.45+idx*.95,ly,3,dt);
+  if(c.st==='q'){const qk=c.k+'_'+(c.l||0),idx=qi[qk]=(qi[qk]??-1)+1,ly=laneY(c),arrived=moveTo(c,queueX(idx),ly,3,dt);
    if(!calm)c.pat-=dt*(chilly()?(ev.type==='blizzard'?1.4:1.2):1)*(idx<2?1:idx<4?.6:.3);
-   if(c.pat<=0){c.st='leave';c.angry=1;c.hp=0;c.path=[[COUNTER_X+2.1,ct.qy+2.2],[20,ct.qy+2.35]];addAnger(angerHit()*(c.vip?2.5:c.critic?3:c.rush?.5:1));if((c.vip||c.critic)&&ev.ref===c)endEvent(false);floats.push({x:c.x,y:c.y,z:2.6,s:'Too slow!',t:0,c:'#ff6b5a'});continue}
+   if(c.pat<=0){leaveQueue(c,true);addAnger(angerHit()*(c.vip?2.5:c.critic?3:c.rush?.5:1));if((c.vip||c.critic)&&ev.ref===c)endEvent(false);floats.push({x:c.x,y:c.y,z:2.6,s:'Too slow!',t:0,c:'#ff6b5a'});continue}
    if(idx===0&&arrived){c.face=-1;if((c.t-=dt)<=0&&c.got<c.want&&G.ctr[c.k]>0){const n=Math.min(c.want-c.got,G.ctr[c.k]);G.ctr[c.k]-=n;soldAcc+=n;if(ev.type==='rush')ev.done+=n;for(let q=0;q<n;q++){c.got++;fly('c',[COUNTER_X,ly,1.3+q*.15],[c.x,c.y,.9+c.got*.15],.18+q*.03)}c.t=.15}if(c.got>=c.want)pay(c)}}
   else{c.hp+=dt;const w=c.path[0];if(moveTo(c,w[0],w[1],c.angry?3.2:2.7,dt)){c.path.shift();if(!c.path.length)c.dead=true}}
  }
@@ -1534,7 +1546,7 @@ function render(){
  if(noise){try{noise.setTransform(new DOMMatrix([1,0,0,1,ox,oy]))}catch(e){}poly(fp,noise)}
  for(const [x,y,r] of [[3,9,1.4],[9,3,1.2],[4,16,1.5],[9.5,17,1.2],[10.5,11.5,1],[3,27,1.4],[9,21,1.2],[8,34,1.4],[4,20.5,1]])if(y<Y&&vis(x,y)){const [a,b]=P(x,y),gr=g.createRadialGradient(a,b,0,a,b,r*s*1.2);gr.addColorStop(0,'rgba(255,228,210,.5)');gr.addColorStop(1,'rgba(255,228,210,0)');g.save();g.translate(a,b);g.scale(1,.5);g.translate(-a,-b);g.fillStyle=gr;g.beginPath();g.arc(a,b,r*s*1.2,0,7);g.fill();g.restore()}
  g.strokeStyle='rgba(170,90,60,.25)';g.lineWidth=.08*s;g.beginPath();g.moveTo(...P(.12,.12));g.lineTo(...P(CAMP_WIDTH-.12,.12));g.lineTo(...P(CAMP_WIDTH-.12,Y-.12));g.stroke();
- for(let k=0;k<2;k++)if(ctOn(k)){const c=CT[k];poly([P(CAMP_WIDTH,c.gy[0]),P(24,c.gy[0]),P(24,c.gy[1]),P(CAMP_WIDTH,c.gy[1])],'rgba(172,203,222,.6)')}
+ for(let k=0;k<2;k++)if(ctOn(k)){const y=CT[k].qy;poly([P(CAMP_WIDTH,y-2.6),P(VISITOR_TRAIL_END,y-2.6),P(VISITOR_TRAIL_END,y+2.6),P(CAMP_WIDTH,y+2.6)],'rgba(172,203,222,.6)')}
  // Packed snow on the inland footpath and its approaches to the work areas.
  const snowTrail=(x0,y0,x1,y1)=>poly([P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)],'rgba(116,151,168,.15)');
  snowTrail(INLAND_PATH_X-.7,.25,INLAND_PATH_X+.7,Y-.25);
@@ -1803,7 +1815,7 @@ function makeWorld(B){
  for(let j=0;j<355;j++){
   let x=random()*40,z=random()*86-26;
   if(x<CAMP_WIDTH+2&&z> -3&&z<54)continue;
-  if(x<24&&((z>4&&z<11)||(z>22&&z<30)))continue;
+  if(visitorClearing(x,z))continue;
   const h=2.1+random()*4.77,a=random()*3.14,b=.72+random()*.27;
   for(const angle of [a,a+1.57])put(forest,x,h*.48,z,h*(.43+random()*.22),h,1,color.setRGB(b,b,b).getHex(),angle);
  }
@@ -2145,6 +2157,15 @@ function makeWorld(B){
   put(lights,x,y,z,.073,.132,.073,'#ffdd8a');
   for(const i of [-1,1])log(x+i*.084,y,z,.012,.25,.012,iron);
  }
+ function eastFence(from,to){
+  if(to<=from)return;
+  const bays=Math.ceil((to-from)/2),length=(to-from)/bays;
+  for(let j=0;j<=bays;j++){
+   const z=from+j*length;
+   log(CAMP_WIDTH,.47,z,.096,.96,.096,bark);orb(CAMP_WIDTH,.94,z,.105,.049,.114,snow);
+   if(j<bays)for(const y of [.3,.78])box(CAMP_WIDTH,y,z+length/2,.09,.096,length,wood);
+  }
+ }
  function camp(){
   footprints();lampN=0;
   for(const lamp of lamps)lamp.visible=false;
@@ -2159,11 +2180,11 @@ function makeWorld(B){
     }
    }
   }
-  for(let j=0;j<=Ymax();j+=2){
-   if(CT.some((q,i)=>ctOn(i)&&j>q.gy[0]&&j<q.gy[1]))continue;
-   log(CAMP_WIDTH,.47,j,.096,.96,.096,bark);orb(CAMP_WIDTH,.94,j,.105,.049,.114,snow);
-   if(j<Ymax()&&!CT.some((q,i)=>ctOn(i)&&j+1>q.gy[0]&&j+1<q.gy[1]))for(const y of [.3,.78])box(CAMP_WIDTH,y,j+1,.09,.096,2,wood);
+  let fenceStart=0;
+  for(let k=0;k<CT.length;k++)if(ctOn(k)){
+   eastFence(fenceStart,CT[k].gy[0]);fenceStart=CT[k].gy[1];
   }
+  eastFence(fenceStart,Ymax());
   for(let j=0;j<59;j++){
    const z=j*.96-2;
    if(SRC.some(r=>Math.abs(r.py-z)<1.1))continue;
