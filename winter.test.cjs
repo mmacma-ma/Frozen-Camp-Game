@@ -15,7 +15,7 @@ const sandbox = {document,window:el(),location:{protocol:'file:'},performance,
   addEventListener:noop,matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},
   setInterval:noop,setTimeout:noop,requestAnimationFrame:noop};
 vm.runInNewContext(source.slice(0,source.lastIndexOf('}'))+
- 'window.PADS=PADS;window.avail=avail;window.act=doAct;window.size=Ymax;window.tick=()=>{update(.05);$("lvO").hidden=true};window.dawn=()=>{G.clock=119.99;coastStep(.05)};window.retry=resumeWinter;window.riot=startRiot;window.sale=n=>pay({k:0,want:n});window.snapshot=()=>JSON.parse(JSON.stringify(G));}', sandbox);
+ 'window.PADS=PADS;window.avail=avail;window.act=doAct;window.size=Ymax;window.offer=nearbyOffer;window.buy=useSite;window.collide=collide;window.grills=GR;window.docks=SRC;window.tick=()=>{update(.05);$("lvO").hidden=true};window.dawn=()=>{G.clock=119.99;coastStep(.05)};window.retry=resumeWinter;window.riot=startRiot;window.sale=n=>pay({k:0,want:n});window.snapshot=()=>JSON.parse(JSON.stringify(G));}', sandbox);
 const {__fc:f,tick,dawn,retry,riot,sale,snapshot}=sandbox.window;
 const basic={boat:1,spit2:1};
 const auto={...basic,runner:1,server:1,board:1,heater:1,cashier:1,tea:1};
@@ -68,14 +68,50 @@ assert.equal(f.G.winter.morale,2,'storm duty cannot be skipped');
 load(ridge,{day:12});sale(525);f.G.done=[true,true];f.G.done[9]=true;dawn();
 assert.equal(f.G.winter.morale,3,'storm duty counts toward quota');
 console.log('PASS crew limits, refunds, missed pay, quotas and storm duty');
-const {PADS,avail,act,size}=sandbox.window;
-load({}, {money:500000});const g=f.G;
+const {PADS,avail,act,size,offer,buy,collide,grills,docks}=sandbox.window;
+load({}, {money:500000});
+const g=f.G;
 for(const p of PADS){
- if(g.un[p.id])continue;
  assert(avail().includes(p),p.id);
  assert(p.y<size(),p.id+' outside camp');
- f.set(5,6);act();f.set(p.x,p.y);
+ f.set(p.x,p.y);collide();
+ const money=g.money;
  for(let i=0;i<35;i++)act();
+ assert.equal(g.money,money,'standing on '+p.id+' must be free');
+ const quote=offer();
+ assert.equal(quote?.pad.id,p.id,p.id+' must be reachable');
+ buy(quote);
  assert(g.un[p.id],p.id+' not built');
+ assert.equal(g.money,money-p.p);
+ buy(quote);
+ assert.equal(g.money,money-p.p,'one press can buy only one project');
 }
-assert.equal(size(),52);assert.equal(Object.keys(g.un).length,37);console.log("PASS all 37 build sites and both new areas");
+assert.equal(size(),52);assert.equal(Object.keys(g.un).length,37);
+for(let i=0;i<4;i++)for(const [id,point,levels] of [
+ ['g'+i,grills[i].rp,g.gl],['d'+i,docks[i].up,g.dl]
+]){
+ const level=levels[i];
+ f.set(...point);collide();
+ for(let j=0;j<20;j++)act();
+ assert.equal(levels[i],level,id+' must wait for a purchase');
+ const quote=offer();
+ assert.equal(quote?.pad.id,id);
+ buy(quote);buy(quote);
+ assert.equal(levels[i],level+1,id+' advances one level per purchase');
+}
+console.log('PASS all 37 buildings and 8 equipment pads are reachable and require a purchase');
+
+const site=PADS[0];
+load({}, {money:18,paid:{spit2:3},px:site.x,py:site.y});
+const partial=offer();
+assert.equal(partial.due,22);
+f.G.money+=6;
+buy(partial);
+assert.equal(f.G.money,6,'spend only the quoted contribution');
+assert.equal(f.G.paid.spit2,21);
+const finish=offer();
+f.set(2,2);buy(finish);
+assert.equal(f.G.money,6,'walking away cancels a stale purchase');
+f.load(snapshot());f.set(site.x,site.y);buy(offer());
+assert.equal(f.G.money,2);assert.equal(f.G.un.spit2,1);
+console.log('PASS existing contributions, stale presses and exact remaining price');

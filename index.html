@@ -123,7 +123,20 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 .panel p{margin:12px 0 18px}.panel .btn{width:100%}
 </style>
 <style>
-#weather{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#12364bed;border:2px solid #99e2ef;color:white;padding:7px 20px;border-radius:20px;box-shadow:0 3px 10px #12243c40;white-space:nowrap}
+#campControls{position:absolute;z-index:2;inset-inline:8px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:6px;pointer-events:none}
+#campControls button{pointer-events:auto;touch-action:manipulation}
+#siteAction{min-height:48px;max-width:100%;border:1px solid #e8c593;border-radius:9px;background:#30251af2;color:#fff3dd;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding:6px 14px;text-align:left;box-shadow:0 2px 7px #16120844;font-family:system-ui,sans-serif}
+#siteAction[hidden]{display:none}
+#siteAction small{grid-column:1;font-size:11px;line-height:1.3}
+#siteAction strong{grid-column:1;font-size:15px;line-height:1.3}
+#siteAction kbd{grid-column:2;grid-row:1 / 3;border:1px solid #c9b39788;border-radius:4px;padding:2px 5px;font:600 11px system-ui}
+#siteAction:disabled{background:#353332d9;color:#f0dfc9;cursor:default}
+#siteAction:disabled kbd{visibility:hidden}
+@media(pointer:coarse){#siteAction kbd{display:none}}
+@media(max-width:440px){
+ #game:has(#siteAction:not([hidden])):has(#ev:not([hidden])) #camera{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 135px)}
+}
+#weather{background:#12364bed;border:2px solid #99e2ef;color:white;padding:7px 20px;border-radius:20px;box-shadow:0 3px 10px #12243c40;white-space:nowrap}
 #weather.night{background:#252350;border-color:#b6adff}
 #sky{display:block;font-size:13px}#task{display:block;color:#ffe7a4;font-size:16px}
 #journal{z-index:7;background:#16233d66}
@@ -157,19 +170,22 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
 <button class="btn alt" id="retire">Switch to Relaxed</button>
 <p class="note">Both options restore your camp from the start of the day. Relaxed turns off morale losses for this camp.</p>
 </div></div>
-<button id="weather" hidden><span id="sky"></span><span id="shift" hidden></span><b id="task"></b></button>
+<div id="campControls">
+ <button id="siteAction" type="button" hidden aria-keyshortcuts="Space"><small id="siteName"></small><strong id="sitePrice"></strong><kbd aria-hidden="true">Space</kbd></button>
+ <button id="weather" hidden><span id="sky"></span><span id="shift" hidden></span><b id="task"></b></button>
+</div>
 <div class="ov" id="journal" hidden><div class="panel" role="dialog" aria-label="Shore jobs">
 <header><h2>Shore jobs</h2><button id="back" class="x" aria-label="Back to camp">✕</button></header>
 <p id="brief" hidden></p>
 <p class="note">Camp paused. Cold nights slow your crew and make visitors less patient. Stand on Stoke until the ring fills to warm camp for 70 seconds. The brazier protects every night. The furnace also restores walking speed in blizzards.</p>
 <button class="btn alt" id="findFire">Show me the fire</button>
 <p class="note" id="count"></p><div id="routes"></div></div></div>
-<section class="sheet" id="up"  hidden aria-label="Upgrades"><h2>Upgrade board</h2><p class="note">Spend cash to get stronger. Step off the board to close it.</p><div id="upl"></div></section>
+<section class="sheet" id="up" hidden aria-label="Upgrades"><h2>Upgrade board<button class="x" id="closeBoard" aria-label="Close upgrades">✕</button></h2><div id="upl"></div></section>
 <section class="sheet" id="lvS" hidden aria-label="Level goals"><h2><span id="lvT">Level 1</span><button class="x" data-close="lvS" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2><div id="lvL"></div></section>
 <section class="sheet" id="hireS" hidden aria-label="Hire workers"><h2>Hire workers<button class="x" data-close="hireS" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2><p class="note">One hire per role. The bunkhouse in Drift Bay opens a third slot. Permanent staff have their own posts and cost no wages. Extra hires draw pay every 30 seconds from both counters, then your wallet. Missed pay stops them until the next paid shift and costs 1 morale per day in Survival.</p><p class="note" id="wageL"></p><div id="hireL"></div></section>
 <section class="sheet" id="menu" hidden aria-label="Menu"><h2>Frozen Fish Camp<button class="x" id="menuX" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1d1a2b" stroke-width="2.6" stroke-linecap="round"/></svg></button></h2>
  <p class="note">Tap the camera button or press V to cycle through Classic, Explorer and Aerial. In Explorer use WASD to walk and drag the mouse anywhere on the scene to look around. Q and E also turn. On touchscreens drag on the left to walk and on the right to look.</p>
- <ol class="steps"><li><i>1</i>Walk onto a dock to grab fresh fish.</li><li><i>2</i>Drop them on a grill’s left spot, then pick up the cooked fish on the right.</li><li><i>3</i>Stock the counter. Visitors buy the fish and leave cash.</li><li><i>4</i>Stand on a build spot to spend cash. Upgrade docks and grills on the spots next to them to keep up with busy crowds.</li><li><i>5</i>Carrying something you can’t use? Walk onto a trash bin to drop it.</li><li class="r"><i>!</i>Serve visitors before their patience bar runs out. Angry visitors fill the mood bar, and when it’s full they riot.</li><li><i>6</i>Tap the Lv button to see your level goals, and the Hire button to choose up to two paid workers, one per role. A bunkhouse opens a third slot. Hired workers are paid wages every 30 seconds.</li><li class="r"><i>!</i>Watch for events: rush hours, VIP visitors, polar bear raids, blizzards and grill fires. Handle them well for big cash rewards.</li><li class="r"><i>!</i>Rioters steal fish and cash and knock over grills. Run into them to chase them off, then stand next to a broken grill to fix it.</li></ol>
+ <ol class="steps"><li><i>1</i>Walk onto a dock to grab fresh fish.</li><li><i>2</i>Drop them on a grill’s left spot, then pick up the cooked fish on the right.</li><li><i>3</i>Stock the counter. Visitors buy the fish and leave cash.</li><li><i>4</i>Stop at a marked site, then tap its price or press Space to build or upgrade. You can contribute in installments.</li><li><i>5</i>Carrying something you can’t use? Walk onto a trash bin to drop it.</li><li class="r"><i>!</i>Serve visitors before their patience bar runs out. Angry visitors fill the mood bar, and when it’s full they riot.</li><li><i>6</i>Tap the Lv button to see your level goals, and the Hire button to choose up to two paid workers, one per role. A bunkhouse opens a third slot. Hired workers are paid wages every 30 seconds.</li><li class="r"><i>!</i>Watch for events: rush hours, VIP visitors, polar bear raids, blizzards and grill fires. Handle them well for big cash rewards.</li><li class="r"><i>!</i>Rioters steal fish and cash and knock over grills. Run into them to chase them off, then stand next to a broken grill to fix it.</li></ol>
  <button class="btn alt" id="ruleset">Survival</button><p id="ruleHelp" class="note"></p>
  <p class="note" id="savest">Progress is saved on this device.</p>
  <div class="acts"><button class="btn alt" id="sound">Sound off</button><button class="btn alt" id="reset">Start a new camp</button></div>
@@ -195,61 +211,64 @@ const num=(x,d)=>x==null||!Number.isFinite(+x)?d:+x;
 const KEY='frozen-fish-camp-v1';
 
 /* ---------- world ---------- */
+const CAMP_WIDTH=16;
+const INLAND_PATH_X=12;
+const COUNTER_X=10.4;
 const PADS=[
- {id:'spit2',n:'Second spit',p:25,x:6,y:5.1,ic:'steak',d:'Grill two fish at once'},
- {id:'boat',n:'Fishing boat',p:60,x:2.3,y:4.6,ic:'boat',req:'spit2',d:'Fish arrive twice as fast'},
- {id:'runner',n:'Fish runner',p:100,x:3.3,y:7.2,ic:'person',req:'boat',d:'A helper carries fish to the grill'},
- {id:'tea',n:'Hot tea stand',p:120,x:3.3,y:7.2,ic:'tea',req:'runner',d:'Visitors wait 50% longer before getting angry'},
- {id:'line2',n:'Second line',p:200,x:10.8,y:8.6,ic:'line',req:'runner',d:'Visitors queue in two lanes, so more can come'},
- {id:'board',n:'Upgrade board',p:150,x:5.4,y:9.8,ic:'up',req:'runner',d:'Buy bigger arms, boots and recipes'},
- {id:'server',n:'Server',p:220,x:6.5,y:7.3,ic:'person',req:'board',d:'A helper stocks the counter'},
- {id:'guard',n:'Camp guard',p:300,x:8.9,y:4.2,ic:'shield',req:'board',d:'Chases rioters out of the camp'},
- {id:'heater',n:'Warm brazier',p:300,x:11,y:3.9,ic:'flame',req:'server',d:'Warms nights and lifts demand'},
- {id:'cashier',n:'Cashier',p:400,x:9.4,y:10.6,ic:'bill',req:'heater',d:'Cash goes straight to you'},
- {id:'expand',n:'Expand the camp',p:600,x:6.5,y:7.3,ic:'expand',req:'server',d:'Opens new ground to build on'},
+ {id:'spit2',n:'Second spit',p:25,x:6,y:5.2,ic:'steak',d:'Grill two fish at once'},
+ {id:'boat',n:'Fishing boat',p:60,x:1.35,y:4.7,ic:'boat',req:'spit2',d:'Fish arrive twice as fast'},
+ {id:'runner',n:'Fish runner',p:100,x:3.6,y:5.65,ic:'person',req:'boat',d:'A helper carries fish to the grill'},
+ {id:'tea',n:'Hot tea stand',p:120,x:2.1,y:7.3,ic:'tea',req:'runner',d:'Visitors wait 50% longer before getting angry'},
+ {id:'line2',n:'Second line',p:200,x:10.45,y:4.0,ic:'line',req:'runner',d:'Visitors queue in two lanes, so more can come'},
+ {id:'board',n:'Upgrade board',p:150,x:5.4,y:10.55,ic:'up',req:'runner',d:'Buy bigger arms, boots and recipes'},
+ {id:'server',n:'Server',p:220,x:8,y:11,ic:'person',req:'board',d:'A helper stocks the counter'},
+ {id:'guard',n:'Camp guard',p:300,x:14.15,y:4.05,ic:'shield',req:'board',d:'Chases rioters out of the camp'},
+ {id:'heater',n:'Warm brazier',p:300,x:14.15,y:1.45,ic:'flame',req:'server',d:'Warms nights and lifts demand'},
+ {id:'cashier',n:'Cashier',p:400,x:10.25,y:10.55,ic:'bill',req:'heater',d:'Cash goes straight to you'},
+ {id:'expand',n:'Expand the camp',p:600,x:14.15,y:10.6,ic:'expand',req:'server',d:'Opens new ground to build on'},
  {id:'hole2',n:'Ice-fishing hut',p:500,x:2.3,y:14.5,ic:'fish',req:'expand',d:'A second dock full of fish'},
  {id:'grill2',n:'Big grill',p:750,x:6,y:14.5,ic:'flame',req:'hole2',d:'Cooks three fish at once'},
  {id:'runner2',n:'Second runner',p:900,x:3.3,y:17.2,ic:'person',req:'grill2',d:'A helper for the big grill'},
- {id:'server3',n:'Big grill server',p:800,x:9.6,y:16.3,ic:'person',req:'grill2',d:'Carries cooked fish from the big grill to the counter'},
+ {id:'server3',n:'Big grill server',p:800,x:14.15,y:14.5,ic:'person',req:'grill2',d:'Carries cooked fish from the big grill to the counter'},
  {id:'furnace',n:'Great furnace',p:2000,x:6,y:18.3,ic:'furnace',req:'runner2',d:'Permanent warmth and higher demand'},
- {id:'expand2',n:'Expand south',p:1500,x:3.3,y:17.2,ic:'expand',req:'furnace',d:'More shore and a second gate'},
+ {id:'expand2',n:'Expand south',p:1500,x:14.15,y:18.6,ic:'expand',req:'furnace',d:'More shore and a second gate'},
  {id:'hole3',n:'Seal rock dock',p:1200,x:2.3,y:22.5,ic:'fish',req:'expand2',d:'A third dock full of fish'},
  {id:'grill3',n:'Fire pit grill',p:1600,x:6,y:22.5,ic:'flame',req:'hole3',d:'Cooks three fish at once'},
- {id:'counter2',n:'Second counter',p:2000,x:9.3,y:25.5,ic:'counter',req:'grill3',d:'Opens the south gate to more visitors'},
+ {id:'counter2',n:'Second counter',p:2000,x:COUNTER_X,y:25.5,ic:'counter',req:'grill3',d:'Opens the south gate to more visitors'},
  {id:'runner3',n:'Third runner',p:1800,x:3.3,y:25.2,ic:'person',req:'counter2',d:'A helper for the fire pit'},
- {id:'server2',n:'Second server',p:2200,x:6.2,y:25.6,ic:'person',req:'runner3',d:'A helper for the second counter'},
- {id:'expand3',n:'Expand to the cove',p:4000,x:3.3,y:25.2,ic:'expand',req:'server2',d:'Opens the smokehouse and the path to Drift Bay'},
+ {id:'server2',n:'Second server',p:2200,x:14.15,y:21.8,ic:'person',req:'runner3',d:'A helper for the second counter'},
+ {id:'expand3',n:'Expand to the cove',p:4000,x:5.6,y:26.7,ic:'expand',req:'server2',d:'Opens the smokehouse and the path to Drift Bay'},
  {id:'hole4',n:'Cove dock',p:3000,x:2.3,y:30.5,ic:'fish',req:'expand3',d:'A fourth dock full of fish'},
  {id:'grill4',n:'Smokehouse grill',p:4000,x:6,y:30.5,ic:'flame',req:'hole4',d:'Cooks four fish at once'},
- {id:'tower',n:'Watchtower',p:3000,x:9.8,y:32.5,ic:'tower',req:'expand3',d:'A second guard, and visitors anger 40% slower'},
- {id:'server4',n:'Smokehouse server',p:3200,x:10.4,y:30.4,ic:'person',req:'grill4',d:'Carries cooked fish from the south grills to the counter'},
+ {id:'tower',n:'Watchtower',p:3000,x:14.15,y:32.35,ic:'tower',req:'expand3',d:'A second guard, and visitors anger 40% slower'},
+ {id:'server4',n:'Smokehouse server',p:3200,x:14.15,y:29.75,ic:'person',req:'grill4',d:'Carries cooked fish from the south grills to the counter'},
  {id:'runner4',n:'Fourth runner',p:3500,x:4.6,y:33.4,ic:'person',req:'grill4',d:'A helper for the smokehouse'},
  {id:'lighthouse',n:'Lighthouse',p:10000,x:2.2,y:34.6,ic:'light',req:'runner4',d:'Opens storm rescues and helps unlock the ridge'},
- {id:'expand4',n:'Drift Bay',p:4800,x:10.2,y:34.6,ic:'expand',req:'expand3',d:'Open the market, bunkhouse and radio projects'},
+ {id:'expand4',n:'Drift Bay',p:4800,x:14.15,y:34.85,ic:'expand',req:'expand3',d:'Open the market, bunkhouse and radio projects'},
  {id:'market',n:'Fish market',p:3200,x:2.2,y:38.7,ic:'counter',req:'expand4',color:'#137879',d:'Unlock a 12-fish export order for $1,600'},
- {id:'bunks',n:'Bunkhouse',p:5100,x:9.6,y:38.7,ic:'person',req:'expand4',color:'#903537',d:'Add a third hire slot, one per role'},
+ {id:'bunks',n:'Bunkhouse',p:5100,x:13.9,y:38.65,ic:'person',req:'expand4',color:'#903537',d:'Add a third hire slot, one per role'},
  {id:'radio',n:'Radio station',p:5900,x:2.2,y:42,ic:'tower',req:'expand4',color:'#275682',d:'Open the radio relay and link to the lighthouse'},
- {id:'expand5',n:'Aurora Ridge',p:8800,x:9.5,y:42.3,ic:'expand',req:'radio',also:'lighthouse',d:'Open the high pass and mountain rescue base'},
+ {id:'expand5',n:'Aurora Ridge',p:8800,x:14.15,y:42.3,ic:'expand',req:'radio',also:'lighthouse',d:'Open the high pass and mountain rescue base'},
  {id:'lab',n:'Weather station',p:6500,x:2.2,y:46,ic:'tower',req:'expand5',color:'#325766',d:'Open a timed weather survey for $2,000'},
- {id:'clinic',n:'Field hospital',p:7200,x:9.6,y:46,ic:'shield',req:'expand5',color:'#a63530',d:'A medical supply run pays $2,200'},
+ {id:'clinic',n:'Field hospital',p:7200,x:13.9,y:46,ic:'shield',req:'expand5',color:'#a63530',d:'A medical supply run pays $2,200'},
  {id:'rescue',n:'Rescue base',p:14000,x:6,y:50,ic:'light',req:'clinic',also:'lab',color:'#b65b17',d:'Launch the final evacuation from Shore jobs'}
 
 ];
 const PM=Object.fromEntries(PADS.map(p=>[p.id,p]));
 const SRC=[
- {x:2.2,y:2,cr:[.4,1.3,1.4,2.7],py:2,need:'',up:[2.3,4.6],rn:'boat',pb:50},
+ {x:2.2,y:2,cr:[.4,1.3,1.4,2.7],py:2,need:'',up:[1.35,4.7],rn:'boat',pb:50},
  {x:2.3,y:14.5,cr:[.4,13.8,1.4,15.2],py:14.5,need:'hole2',up:[1,16.4],pb:250},
  {x:2.3,y:22.5,cr:[.4,21.8,1.4,23.2],py:22.5,need:'hole3',up:[1,24.4],pb:500},
  {x:2.3,y:30.5,cr:[.4,29.8,1.4,31.2],py:30.5,need:'hole4',up:[1,32.4],pb:1000}];
 const GR=[
- {x0:5,y0:1.3,x1:7,y1:3.7,in:[4,2.5],out:[8,2.5],need:'',base:1,pb:60,rp:[6,5.1],rn:'spit2'},
+ {x0:5,y0:1.3,x1:7,y1:3.7,in:[4,2.5],out:[8,2.5],need:'',base:1,pb:60,rp:[6,5.2],rn:'spit2'},
  {x0:5,y0:13.3,x1:7,y1:15.7,in:[4,14.5],out:[8,14.5],need:'grill2',base:3,pb:300,rp:[6,12.4]},
  {x0:5,y0:21.3,x1:7,y1:23.7,in:[4,22.5],out:[8,22.5],need:'grill3',base:3,pb:600,rp:[6,20.4]},
  {x0:5,y0:29.3,x1:7,y1:31.7,in:[4,30.5],out:[8,30.5],need:'grill4',base:4,pb:1200,rp:[6,28.4]}];
 const CT=[
- {x0:8.8,y0:5,x1:9.8,y1:8,pad:[8,6.5],cash:[8,9.2],qy:6.5,gw:[11.7,7.4],gy:[5.25,9.75],need:''},
- {x0:8.8,y0:24,x1:9.8,y1:27,pad:[8,25.5],cash:[8,27.1],qy:25.5,gw:[11.7,25.8],gy:[23.4,27.95],need:'counter2'}];
-const serverSpawn=[0,1,1,3],grillWait=GR.map(()=>0),GH=[[9.7,4.9],[9.05,33.3]];
+ {x0:COUNTER_X-.5,y0:5,x1:COUNTER_X+.5,y1:8,pad:[COUNTER_X-1.3,6.5],cash:[COUNTER_X-1.3,9.2],qy:6.5,gw:[CAMP_WIDTH-.3,7.4],gy:[5.25,9.75],need:''},
+ {x0:COUNTER_X-.5,y0:24,x1:COUNTER_X+.5,y1:27,pad:[COUNTER_X-1.3,25.5],cash:[COUNTER_X-1.3,27.1],qy:25.5,gw:[CAMP_WIDTH-.3,25.8],gy:[23.4,27.95],need:'counter2'}];
+const serverSpawn=[0,1,1,3],grillWait=GR.map(()=>0),GH=[[PM.guard.x-.8,PM.guard.y+.7],[PM.tower.x-.8,PM.tower.y+.8]];
 const BOAT=[-3.3,5.2];
 const SLED=[1,9],PAYDAY_INIT=30;
 const BINS=[[2.6,9.8,12],[1.2,18.8,20],[1.2,26.6,28],[7.6,34.4,36]];
@@ -276,8 +295,8 @@ function norm(d){
 
 let G=null;
 const pl={face:1,ph:0,mv:false};
-let cook=[[],[],[],[]],srcT=[0,0,0,0],jerk=[0,0,0,0],rep=[0,0,0,0],custT=0,gInt=2.5,soldAcc=0,soldR=0,soldT=0,actT=0,boatFlip=false,hold=null,warned=false;
-let cust=[],help=[],riots=[],flies=[],parts=[],floats=[],pops={},FENCE=[],onBoard=false;
+let cook=[[],[],[],[]],srcT=[0,0,0,0],jerk=[0,0,0,0],rep=[0,0,0,0],custT=0,gInt=2.5,soldAcc=0,soldR=0,soldT=0,actT=0,boatFlip=false,warned=false;
+let cust=[],help=[],riots=[],flies=[],parts=[],floats=[],pops={},FENCE=[];
 const riot={on:false,f:0,m:0};
 let payT=PAYDAY_INIT,unpaid=false,pointT=0,gulls=[],hireH='',lvH='',ev={type:null},evT=45,lastEv='',bear=null,lastEvK='';
 const joy={on:false,id:null,x0:0,y0:0,dx:0,dy:0},key={u:0,d:0,l:0,r:0};
@@ -317,15 +336,15 @@ const onPad=(c,h=.72)=>Math.abs(G.px-c[0])<h&&Math.abs(G.py-c[1])<h;
 const fmt=v=>{v=Math.floor(v);return v<10000?String(v):(v/1000).toFixed(v<1e5?1:0)+'K'};
 
 function buildFence(){
- const Y=Ymax(),F=[],st=.56;let i=0;const gap=y=>CT.some((c,k)=>(k===0||Y>=28)&&y>c.gy[0]&&y<c.gy[1]);
- for(let x=.3;x<=12.01;x+=st)F.push({x,y:-.1,h:.95+(i++*37%7)*.02});
- for(let y=.3;y<=Y+.01;y+=st){if(gap(y))continue;F.push({x:12.1,y,h:.95+(i++*37%7)*.02})}
- for(let x=.3;x<=12.01;x+=st)F.push({x,y:Y+.1,h:.95+(i++*37%7)*.02});
+ const Y=Ymax(),F=[],st=.56;let i=0;const gap=y=>CT.some((c,k)=>ctOn(k)&&y>c.gy[0]&&y<c.gy[1]);
+ for(let x=.3;x<=CAMP_WIDTH+.01;x+=st)F.push({x,y:-.1,h:.95+(i++*37%7)*.02});
+ for(let y=.3;y<=Y+.01;y+=st){if(gap(y))continue;F.push({x:CAMP_WIDTH+.1,y,h:.95+(i++*37%7)*.02})}
+ for(let x=.3;x<=CAMP_WIDTH+.01;x+=st)F.push({x,y:Y+.1,h:.95+(i++*37%7)*.02});
  FENCE=F;
 }
 let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
 const TREES=[],MOUNDS=[];
-const clear=(x,y)=>(x<13.6&&y>-1.6&&y<37.6)||(x<27&&((y>3.6&&y<11.4)||(y>22.4&&y<30)));
+const clear=(x,y)=>(x<CAMP_WIDTH+1.6&&y>-1.6&&y<53.6)||(x<27&&((y>3.6&&y<11.4)||(y>22.4&&y<30)));
 for(let i=0;i<300&&TREES.length<70;i++){const x=1+rnd()*27,y=-12+rnd()*60;if(!clear(x,y))TREES.push({x,y,h:1.7+rnd()*1.3})}
 for(let i=0;i<120&&MOUNDS.length<30;i++){const x=1+rnd()*25,y=-10+rnd()*56;if(!clear(x,y))MOUNDS.push({x,y,r:.5+rnd()*.9})}
 const SWIM=Array.from({length:14},(_,i)=>({x:-1.8-((i*53)%5)*.9,y:i*3.4,sp:(i%2?1:-1)*(.5+(i%3)*.2),ph:i*1.7}));
@@ -651,7 +670,7 @@ function grill(i){
 function counter(k){
  const c=CT[k],cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;blit(counterSpr(),cx,cy);
  const cols=[cy-.85,cy,cy+.85],n=G.ctr[k];
- for(let j=0;j<3;j++){const q=Math.min(10,Math.floor(n/3)+(j<n%3?1:0));const [px,py]=P(9.3,cols[j],.92);for(let m=0;m<q;m++)steak(px,py-m*.15*s,s)}
+ for(let j=0;j<3;j++){const q=Math.min(10,Math.floor(n/3)+(j<n%3?1:0));const [px,py]=P(cx,cols[j],.92);for(let m=0;m<q;m++)steak(px,py-m*.15*s,s)}
 }
 function cashier(){const p=PM.cashier;blit(cashSpr(),p.x,p.y);person({x:p.x,y:p.y,face:-1},'#3f9b57','#2f8445')}
 function board(){const p=PM.board;blit(boardSpr(),p.x-1,p.y)}
@@ -711,7 +730,7 @@ function unlock(p){
   showRules();
  }
  if(p.id==='spit2')G.gl[0]=Math.max(G.gl[0],2);
- if(p.id.startsWith('expand'))buildFence();
+ if(p.id.startsWith('expand')||p.id==='counter2')buildFence();
  if(p.id==='lighthouse')G.lh=true;
  if(p.id==='furnace')fireGuide=false;
  if(jobs.some(j=>j.key===p.id))toast('New shore job · Tap the forecast');
@@ -740,7 +759,7 @@ function obst(){
  return o;
 }
 function collide(){
- const r=.3;G.px=clamp(G.px,.38,11.62);G.py=clamp(G.py,.38,Ymax()-.38);
+ const r=.3;G.px=clamp(G.px,.38,CAMP_WIDTH-.38);G.py=clamp(G.py,.38,Ymax()-.38);
  for(const b of obst()){
   const x0=b[0]-r,y0=b[1]-r,x1=b[2]+r,y1=b[3]+r;
   if(G.px>x0&&G.px<x1&&G.py>y0&&G.py<y1){const dl=G.px-x0,dr=x1-G.px,du=G.py-y0,dd=y1-G.py,m=Math.min(dl,dr,du,dd);if(m===dl)G.px=x0;else if(m===dr)G.px=x1;else if(m===du)G.py=y0;else G.py=y1}
@@ -754,16 +773,92 @@ function doAct(){
   if(onPad(r.in)){if(top==='f'&&G.gin[i]<40){st.pop();G.gin[i]++;fly('f',stackPt(),[r.in[0],r.in[1],.3])}return}
   if(onPad(r.out)){if(G.gout[i]>0&&n<cap()&&(!top||top==='c')){G.gout[i]--;st.push('c');fly('c',[r.out[0],r.out[1],.4],stackPt)}return}}
  for(let k=0;k<2;k++){if(!ctOn(k))continue;const c=CT[k];
-  if(onPad(c.pad)){if(top==='c'&&G.ctr[k]<30){st.pop();G.ctr[k]++;fly('c',stackPt(),[9.3,c.qy,1.3])}return}
+  if(onPad(c.pad)){if(top==='c'&&G.ctr[k]<30){st.pop();G.ctr[k]++;fly('c',stackPt(),[COUNTER_X,c.qy,1.3])}return}
   if(onPad(c.cash)){if(G.cash[k]>0){const a=Math.min(G.cash[k],Math.max(5,Math.ceil(G.cash[k]/8)));G.cash[k]-=a;G.money+=a;if(!G.cash[k])chime(740,988);fly('$',[c.cash[0],c.cash[1],.3],()=>[G.px,G.py,1.3],.2)}return}}
  if(ev.type==='sled'&&onPad(SLED)){if(top==='c'){st.pop();ev.got++;fly('c',stackPt(),[-.45,SLED[1],.6],.25,.8);if(ev.got>=ev.need)endEvent(true)}return}
  for(const b of BINS)if(Ymax()>=b[2]&&onPad(b)){if(n){st.pop();fly(top,stackPt(),[b[0]-.45,b[1]-.45,.9],.2,.6)}return}
- if(hold&&!onPad(hold,.76))hold=null;
- for(const p of [...avail(),...rpads()]){if(onPad([p.x,p.y],.76)){if(hold&&hold[0]===p.x&&hold[1]===p.y)return;const need=p.p-(G.paid[p.id]||0);if(G.money>0&&need>0){const a=Math.min(G.money,need,Math.max(1,Math.ceil(p.p/18)));G.money-=a;G.paid[p.id]=(G.paid[p.id]||0)+a;fly('$',[G.px,G.py,1.3],[p.x,p.y,.1],.2,.5);if(G.paid[p.id]>=p.p){hold=[p.x,p.y];if(p.gi!==undefined){G.gl[p.gi]++;G.lp.build++;delete G.paid[p.id];burst(p.x,p.y);toast('Grill Lv '+G.gl[p.gi]+'!');save()}else if(p.di!==undefined){G.dl[p.di]++;G.lp.build++;delete G.paid[p.id];burst(p.x,p.y);toast('Dock Lv '+G.dl[p.di]+'!');save()}else unlock(p)}}return}}
 }
+
+// Carrying, cooking and serving use walk-on pads. Spending requires a separate input.
+const SITE_RANGE=1;
+const sitePanels=['up','menu','hireS','lvS','journal','dec','ov','lvO','lost'];
+const siteButton=$('siteAction');
+const atSite=(point,radius=SITE_RANGE)=>Math.hypot(G.px-point.x,G.py-point.y)<=radius;
+const dollars=amount=>'$'+amount.toLocaleString('en-US');
+let displayedOffer=null, pressedOffer=null, completedAt=null;
+
+function nearbyOffer(){
+ if(document.hidden||pl.mv||sitePanels.some(id=>!$(id).hidden))return null;
+ if(completedAt&&atSite(completedAt,1.25))return null;
+ if(has('board')&&atSite(PM.board))return {pad:PM.board,openBoard:true};
+ const pad=[...avail(),...rpads()].find(p=>atSite(p));
+ if(!pad)return null;
+ const due=pad.p-(G.paid[pad.id]||0);
+ return {pad,due,amount:Math.min(G.money,due)};
+}
+
+function refreshSiteAction(){
+ displayedOffer=nearbyOffer();
+ siteButton.hidden=!displayedOffer;
+ if(!displayedOffer)return;
+ const {pad,due,amount,openBoard}=displayedOffer;
+ let label='Open upgrades';
+ if(!openBoard){
+  const upgrade=pad.gi!==undefined||pad.di!==undefined;
+  if(amount===due)label=(upgrade?'Upgrade for ':pad.ic==='expand'?'Expand for ':'Build for ')+dollars(due);
+  else if(amount>0)label='Put '+dollars(amount)+' toward '+dollars(due);
+  else label=dollars(due)+' needed';
+ }
+ if($('siteName').textContent!==pad.n)$('siteName').textContent=pad.n;
+ if($('sitePrice').textContent!==label)$('sitePrice').textContent=label;
+ siteButton.disabled=!openBoard&&amount<=0;
+ siteButton.title=pad.d;
+}
+
+function useSite(quote){
+ const current=nearbyOffer();
+ if(!quote||!current||current.pad.id!==quote.pad.id||current.openBoard!==quote.openBoard)return;
+ const pad=current.pad;
+ if(current.openBoard){
+  $('up').hidden=false;
+  upH='';
+ }else{
+  // Honor the exact amount shown when this press began, even if income arrives.
+  if(current.due!==quote.due||quote.amount<=0||G.money<quote.amount)return;
+  G.money-=quote.amount;
+  G.paid[pad.id]=(G.paid[pad.id]||0)+quote.amount;
+  fly('$',stackPt(),[pad.x,pad.y,.1],.22,.5);
+  if(G.paid[pad.id]===pad.p){
+   completedAt=pad;
+   if(pad.gi!==undefined||pad.di!==undefined){
+    if(pad.gi!==undefined)G.gl[pad.gi]++;
+    else G.dl[pad.di]++;
+    G.lp.build++;
+    delete G.paid[pad.id];
+    burst(pad.x,pad.y);
+    toast(pad.n+'!');
+   }else{
+    unlock(pad);
+   }
+  }else{
+   toast(dollars(current.due-quote.amount)+' left for '+pad.n);
+  }
+  save();
+ }
+ refreshSiteAction();
+}
+
+siteButton.addEventListener('pointerdown',()=>{pressedOffer=displayedOffer});
+siteButton.addEventListener('pointercancel',()=>{pressedOffer=null});
+siteButton.addEventListener('click',e=>{
+ useSite(e.detail?pressedOffer:displayedOffer);
+ pressedOffer=null;
+});
+$('closeBoard').addEventListener('click',()=>{$('up').hidden=true;cv.focus({preventScroll:true})});
+
 function pay(c){
  if(survival())G.winter.sold+=c.want;
- let v=c.want*price();if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;c.st='leave';c.path=[[11.4,CT[c.k].qy+2.2],[20,CT[c.k].qy+2.35]];c.hp=0;G.earned+=v;G.anger=Math.max(0,G.anger-(survival()?2.5:4));
+ let v=c.want*price();if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;c.st='leave';c.path=[[COUNTER_X+2.1,CT[c.k].qy+2.2],[20,CT[c.k].qy+2.35]];c.hp=0;G.earned+=v;G.anger=Math.max(0,G.anger-(survival()?2.5:4));
  if(has('cashier')){G.money+=v;fly('$',[c.x,c.y,1.3],[PM.cashier.x,PM.cashier.y,1.4],.35)}
  else{G.cash[c.k]+=v;for(let q=0;q<Math.min(5,c.want+1);q++)fly('$',[c.x,c.y,1.3],[CT[c.k].cash[0],CT[c.k].cash[1],.3],.32+q*.06)}
  floats.push({x:c.x,y:c.y,z:2.6,s:'+$'+v,t:0});
@@ -839,7 +934,7 @@ function serveTrip(h,dt,sp){
   if(h.take===1){h.claim=false;h.st='put'}
  }else{
   h.stack.pop();G.ctr[h.ck]++;
-  fly('c',[h.x,h.y,1],[9.3,CT[h.ck].qy,1.3]);
+  fly('c',[h.x,h.y,1],[COUNTER_X,CT[h.ck].qy,1.3]);
   if(!h.stack.length)h.st='get';
  }
 }
@@ -892,7 +987,7 @@ function steal(r){
 }
 function shoo(r,who){
  r.st='flee';r.path=[CT[r.k].gw,[21,CT[r.k].gw[1]]];
- if(r.loot.f){const back=Math.min(r.loot.f,30-G.ctr[r.k]);G.ctr[r.k]+=back;fly('c',[r.x,r.y,1.2],[9.3,CT[r.k].qy,1.3],.4);r.loot.f=0}
+ if(r.loot.f){const back=Math.min(r.loot.f,30-G.ctr[r.k]);G.ctr[r.k]+=back;fly('c',[r.x,r.y,1.2],[COUNTER_X,CT[r.k].qy,1.3],.4);r.loot.f=0}
  if(r.loot.m){G.money+=r.loot.m;floats.push({x:r.x,y:r.y,z:2.9,s:'+$'+r.loot.m,t:0});r.loot.m=0}
  floats.push({x:r.x,y:r.y,z:2.5,s:'Shoo!',t:0,c:'#ffd23f'});
 }
@@ -973,7 +1068,7 @@ function bearStep(dt){
  if(Math.hypot(b.x-G.px,b.y-G.py)<1.05)bonk(b,G.px,G.py);
 }
 function gullTarget(){const c=[];for(let i=0;i<4;i++){if(srcOn(i)&&G.src[i]>0)c.push(['src',i]);if(grOn(i)&&G.gout[i]>0)c.push(['out',i])}for(let k=0;k<2;k++)if(ctOn(k)&&G.ctr[k]>0)c.push(['ctr',k]);return c.length?c[Math.floor(Math.random()*c.length)]:['src',0]}
-const gpos=([t,i])=>t==='src'?[SRC[i].x,SRC[i].y]:t==='out'?GR[i].out:[9.3,CT[i].qy];
+const gpos=([t,i])=>t==='src'?[SRC[i].x,SRC[i].y]:t==='out'?GR[i].out:[COUNTER_X,CT[i].qy];
 function scareGull(q){if(q.st==='flee')return;q.st='flee';q.got=0;q.oy=q.y;floats.push({x:q.x,y:q.y,z:1.9,s:'Shoo!',t:0,c:'#ffd23f'})}
 function gullStep(dt){
  for(const q of gulls){
@@ -1088,7 +1183,8 @@ function update(dt){
  }else{pl.mv=false;if(mode===1)walkAngle*=Math.exp(-dt*10)}
  collide();coastStep(dt);if(G.winter?.closed)return;
  if((actT-=dt)<=0){actT=.065;doAct()}
- const ob=has('board')&&onPad([PM.board.x,PM.board.y],.75);if(ob!==onBoard){onBoard=ob;$('up').hidden=!ob;upH=''}
+ if(completedAt&&!atSite(completedAt,1.25))completedAt=null;
+ if(!$('up').hidden&&!atSite(PM.board,1.25))$('up').hidden=true;
  for(let i=0;i<4;i++){if(!srcOn(i)||frozen(i))continue;srcT[i]+=dt;jerk[i]=Math.max(0,jerk[i]-dt*2);
   if(srcT[i]>=srate(i)){srcT[i]=0;if(G.src[i]<scap(i)){G.src[i]++;const fb=i===0&&has('boat')&&(boatFlip=!boatFlip);fly('f',fb?[BOAT[0]-1.5,BOAT[1]+.9,0]:[-4.5,SRC[i].py+.5,0],[SRC[i].x,SRC[i].y,.3],.6,2.2);if(!fb)jerk[i]=.5}}}
  for(let i=0;i<4;i++){if(!grOn(i))continue;
@@ -1104,10 +1200,10 @@ function update(dt){
  }
  const qi={},calm=built()<1||riot.on;
  for(const c of cust){
-  if(c.st==='q'){const qk=c.k+'_'+(c.l||0),idx=qi[qk]=(qi[qk]??-1)+1,ct=CT[c.k],ly=laneY(c),arrived=moveTo(c,10.75+idx*.95,ly,3,dt);
+  if(c.st==='q'){const qk=c.k+'_'+(c.l||0),idx=qi[qk]=(qi[qk]??-1)+1,ct=CT[c.k],ly=laneY(c),arrived=moveTo(c,COUNTER_X+1.45+idx*.95,ly,3,dt);
    if(!calm)c.pat-=dt*(chilly()?(ev.type==='blizzard'?1.4:1.2):1)*(idx<2?1:idx<4?.6:.3);
-   if(c.pat<=0){c.st='leave';c.angry=1;c.hp=0;c.path=[[11.4,ct.qy+2.2],[20,ct.qy+2.35]];addAnger(angerHit()*(c.vip?2.5:c.critic?3:c.rush?.5:1));if((c.vip||c.critic)&&ev.ref===c)endEvent(false);floats.push({x:c.x,y:c.y,z:2.6,s:'Too slow!',t:0,c:'#ff6b5a'});continue}
-   if(idx===0&&arrived){c.face=-1;if((c.t-=dt)<=0&&c.got<c.want&&G.ctr[c.k]>0){const n=Math.min(c.want-c.got,G.ctr[c.k]);G.ctr[c.k]-=n;soldAcc+=n;if(ev.type==='rush')ev.done+=n;for(let q=0;q<n;q++){c.got++;fly('c',[9.3,ly,1.3+q*.15],[c.x,c.y,.9+c.got*.15],.18+q*.03)}c.t=.15}if(c.got>=c.want)pay(c)}}
+   if(c.pat<=0){c.st='leave';c.angry=1;c.hp=0;c.path=[[COUNTER_X+2.1,ct.qy+2.2],[20,ct.qy+2.35]];addAnger(angerHit()*(c.vip?2.5:c.critic?3:c.rush?.5:1));if((c.vip||c.critic)&&ev.ref===c)endEvent(false);floats.push({x:c.x,y:c.y,z:2.6,s:'Too slow!',t:0,c:'#ff6b5a'});continue}
+   if(idx===0&&arrived){c.face=-1;if((c.t-=dt)<=0&&c.got<c.want&&G.ctr[c.k]>0){const n=Math.min(c.want-c.got,G.ctr[c.k]);G.ctr[c.k]-=n;soldAcc+=n;if(ev.type==='rush')ev.done+=n;for(let q=0;q<n;q++){c.got++;fly('c',[COUNTER_X,ly,1.3+q*.15],[c.x,c.y,.9+c.got*.15],.18+q*.03)}c.t=.15}if(c.got>=c.want)pay(c)}}
   else{c.hp+=dt;const w=c.path[0];if(moveTo(c,w[0],w[1],c.angry?3.2:2.7,dt)){c.path.shift();if(!c.path.length)c.dead=true}}
  }
  cust=cust.filter(c=>!c.dead);
@@ -1223,8 +1319,8 @@ const jobs=[
  {key:'market',name:'Export order',pay:1600,route:[[4.2,38.7]],fish:12,desc:'Pack 12 cooked fish beside the Drift Bay market.'},
  {key:'radio',name:'Radio relay',pay:1450,route:[[4.2,42],[10,34.6],[6,20.6],[4.2,42]],limit:19,labels:['Transmit','Cove','Harbour','Report'],desc:'Radio the cove and harbour, then return to Drift Bay in 19 seconds.'},
  {key:'lab',name:'Storm survey',pay:2000,route:[[4.1,46],[10.6,50.2],[1.3,50.3],[7.2,42],[4.1,46]],limit:13,labels:['Start survey','East gauge','West gauge','Read wind','Report'],desc:'Read the three instruments and return to the weather station in 13 seconds.'},
- {key:'clinic',name:'Medical supplies',pay:2200,route:[[7.6,46],[4.6,8.2],[7.6,46]],limit:26,labels:['Sign out','Get supplies','Deliver'],desc:'Run from the hospital to the upgrade board and back in 26 seconds.'},
- {key:'rescue',name:'Aurora evacuation',pay:3500,route:[[6,48],[4.2,42],[4.5,34.6],[6,20.6],[4.6,8.2],[7.6,46],[6,48]],limit:27,labels:['Launch','Radio','Lighthouse','Harbour','Rescue','Hospital','Return'],desc:'Start at the rescue base. Follow the signals to the original camp, bring survivors to the hospital and return within 27 seconds.'}
+ {key:'clinic',name:'Medical supplies',pay:2200,route:[[12.25,46],[4.6,8.2],[12.25,46]],limit:26,labels:['Sign out','Get supplies','Deliver'],desc:'Run from the hospital to the upgrade board and back in 26 seconds.'},
+ {key:'rescue',name:'Aurora evacuation',pay:3500,route:[[6,48],[4.2,42],[4.5,34.6],[6,20.6],[4.6,8.2],[12.25,46],[6,48]],limit:27,labels:['Launch','Radio','Lighthouse','Harbour','Rescue','Hospital','Return'],desc:'Start at the rescue base. Follow the signals to the original camp, bring survivors to the hospital and return within 27 seconds.'}
 ];
 let tending=0,standing=0,fireGuide=false;
 const night=()=>has('boat')&&G.clock>=85;
@@ -1406,7 +1502,7 @@ let noise=null;
 function mkNoise(){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');let q=7;const r=()=>(q=q*16807%2147483647)/2147483647;
  for(let i=0;i<700;i++){const v=r()<.5;x.fillStyle=v?`rgba(255,240,230,${.10+r()*.12})`:`rgba(150,70,50,${.06+r()*.08})`;x.beginPath();x.arc(r()*96,r()*96,.6+r()*1.6,0,7);x.fill()}
  try{noise=g.createPattern(c,'repeat')}catch(e){noise=null}}
-const SPK=[];{let q=3;const r=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<260&&SPK.length<140;i++){const x=r()*30-2,y=-10+r()*70;if(x>0&&x<12.4&&y>-.4&&y<52.4)continue;if(x<0)continue;SPK.push({x,y,p:r()*7})}}
+const SPK=[];{let q=3;const r=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<260&&SPK.length<140;i++){const x=r()*30-2,y=-10+r()*70;if(x>0&&x<CAMP_WIDTH+.4&&y>-.4&&y<52.4)continue;if(x<0)continue;SPK.push({x,y,p:r()*7})}}
 const FLK=Array.from({length:70},(_,i)=>({x:(i*73%100)/100,y:(i*37%100)/100,sp:.5+(i%7)/10,ph:i,r:1+(i%3)*.7}));
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
 function render(){
@@ -1432,13 +1528,17 @@ function render(){
  for(let y=Math.floor(camY-24);y<camY+24;y+=.75){const h=.45+((y*7.3)%1+1)%1*.55,x0=-.62;if(!vis(x0,y))continue;const a=P(x0,y-.13,0),b=P(x0,y+.13,0),t=P(x0-.05,y,h),gr=g.createLinearGradient(t[0],t[1],a[0],a[1]);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#8ccdf2');poly([a,t,b],gr);poly([t,b,[(a[0]+b[0])/2,(a[1]+b[1])/2]],'rgba(60,140,200,.25)')}
  for(let i=0;i<4;i++)if(srcOn(i))pier(SRC[i].py);
  // camp floor
- const fp=[P(0,0),P(12,0),P(12,Y),P(0,Y)];
+ const fp=[P(0,0),P(CAMP_WIDTH,0),P(CAMP_WIDTH,Y),P(0,Y)];
  g.lineJoin='round';g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=.55*s;g.beginPath();g.moveTo(fp[0][0],fp[0][1]);for(const p of fp)g.lineTo(p[0],p[1]);g.closePath();g.stroke();
  const fg=g.createLinearGradient(fp[0][0],fp[0][1],fp[2][0],fp[2][1]);fg.addColorStop(0,'#d7ecf7');fg.addColorStop(1,'#98bed7');poly(fp,fg);
  if(noise){try{noise.setTransform(new DOMMatrix([1,0,0,1,ox,oy]))}catch(e){}poly(fp,noise)}
  for(const [x,y,r] of [[3,9,1.4],[9,3,1.2],[4,16,1.5],[9.5,17,1.2],[10.5,11.5,1],[3,27,1.4],[9,21,1.2],[8,34,1.4],[4,20.5,1]])if(y<Y&&vis(x,y)){const [a,b]=P(x,y),gr=g.createRadialGradient(a,b,0,a,b,r*s*1.2);gr.addColorStop(0,'rgba(255,228,210,.5)');gr.addColorStop(1,'rgba(255,228,210,0)');g.save();g.translate(a,b);g.scale(1,.5);g.translate(-a,-b);g.fillStyle=gr;g.beginPath();g.arc(a,b,r*s*1.2,0,7);g.fill();g.restore()}
- g.strokeStyle='rgba(170,90,60,.25)';g.lineWidth=.08*s;g.beginPath();g.moveTo(...P(.12,.12));g.lineTo(...P(11.88,.12));g.lineTo(...P(11.88,Y-.12));g.stroke();
- for(let k=0;k<2;k++)if(k===0||Y>=28){const c=CT[k];poly([P(12,c.gy[0]),P(24,c.gy[0]),P(24,c.gy[1]),P(12,c.gy[1])],'rgba(172,203,222,.6)')}
+ g.strokeStyle='rgba(170,90,60,.25)';g.lineWidth=.08*s;g.beginPath();g.moveTo(...P(.12,.12));g.lineTo(...P(CAMP_WIDTH-.12,.12));g.lineTo(...P(CAMP_WIDTH-.12,Y-.12));g.stroke();
+ for(let k=0;k<2;k++)if(ctOn(k)){const c=CT[k];poly([P(CAMP_WIDTH,c.gy[0]),P(24,c.gy[0]),P(24,c.gy[1]),P(CAMP_WIDTH,c.gy[1])],'rgba(172,203,222,.6)')}
+ // Packed snow on the inland footpath and its approaches to the work areas.
+ const snowTrail=(x0,y0,x1,y1)=>poly([P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)],'rgba(116,151,168,.15)');
+ snowTrail(INLAND_PATH_X-.7,.25,INLAND_PATH_X+.7,Y-.25);
+ for(let y=4.85;y<Y;y+=8)snowTrail(3.6,y-.38,INLAND_PATH_X-.7,y+.38);
  // pads
  const sp=(c,col,ic)=>{tile(c[0],c[1],.66,col,'rgba(255,255,255,.95)');tile(c[0],c[1],.5,'rgba(255,255,255,.1)',null)};
  for(let i=0;i<4;i++){if(srcOn(i))sp([SRC[i].x,SRC[i].y],'rgba(255,255,255,.28)');if(grOn(i)){sp(GR[i].in,'rgba(140,185,230,.4)');sp(GR[i].out,'rgba(255,195,125,.45)')}}
@@ -1470,7 +1570,7 @@ function render(){
   if(grOn(i)){const r=GR[i],cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2;add(cx+cy,cx,cy,()=>pop(r.need,cx,cy,()=>grill(i)));add(r.in[0]+r.in[1]-.4,r.in[0],r.in[1],()=>pile(r.in[0],r.in[1],'f',G.gin[i],10));add(r.out[0]+r.out[1]-.4,r.out[0],r.out[1],()=>pile(r.out[0],r.out[1],'c',G.gout[i],8))}
  }
  for(let k=0;k<2;k++)if(ctOn(k)){const c=CT[k],cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;add(cx+cy,cx,cy,()=>pop(c.need,cx,cy,()=>counter(k)));add(c.cash[0]+c.cash[1]-.4,c.cash[0],c.cash[1],()=>pile(c.cash[0],c.cash[1],'$',Math.ceil(G.cash[k]/5),12))}
- if(has('line2'))for(let k=0;k<2;k++)if(ctOn(k))for(let x=10.6;x<17;x+=1.25){const y=CT[k].qy;add(x+y,x,y,()=>{shade(...P(x+.05,y+.03),.18*s,.09*s,.3);cyl(x,y,.07,0,.6,'#ffe07a','#a8790a','#fff1b0');if(x+1.25<17){const a=P(x,y,.52),b=P(x+1.25,y,.52);g.strokeStyle='#c92a22';g.lineWidth=.08*s;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+.16*s,b[0],b[1]);g.stroke()}})}
+ if(has('line2'))for(let k=0;k<2;k++)if(ctOn(k))for(let x=COUNTER_X+1.3;x<COUNTER_X+7.7;x+=1.25){const y=CT[k].qy;add(x+y,x,y,()=>{shade(...P(x+.05,y+.03),.18*s,.09*s,.3);cyl(x,y,.07,0,.6,'#ffe07a','#a8790a','#fff1b0');if(x+1.25<COUNTER_X+7.7){const a=P(x,y,.52),b=P(x+1.25,y,.52);g.strokeStyle='#c92a22';g.lineWidth=.08*s;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+.16*s,b[0],b[1]);g.stroke()}})}
  for(const b of BINS)if(Y>=b[2]){const x=b[0]-.45,y=b[1]-.45;add(x+y,x,y,()=>{const [a,c]=P(x,y);shade(a+.05*s,c+.03*s,.45*s,.22*s,.3);cyl(x,y,.3,0,.62,'#b3bfc9','#58646e','#2f363d');const [a2,c2]=P(x,y,.62);ell(a2,c2-.03*s,.42*s,.24*s,'#8794a0');ell(a2-.05*s,c2-.07*s,.3*s,.14*s,'#a2aebb');ell(a2,c2-.1*s,.12*s,.06*s,'#5d6a75')})}
  const st=(id,fn,dx=0)=>{if(has(id)){const p=PM[id];add(p.x+dx+p.y,p.x+dx,p.y,()=>pop(id,p.x+dx,p.y,fn))}};
  st('board',board,-1);st('heater',heater);st('cashier',cashier);st('furnace',furnace);st('tea',tea);st('guard',booth);st('tower',tower);st('lighthouse',lighthouse);
@@ -1545,14 +1645,14 @@ function hud(){
  const lp=Math.round(lvProg()*100),lk=lvl()+'|'+lp;if(lk!==lastLv){lastLv=lk;$('lvN').textContent='Lv '+lvl();$('lvP').style.width=lp+'%'}
  if(!$('lvS').hidden){const gs=goals(lvl()),h=gs.map(g=>{const v=Math.min(g.n,Math.floor(G.lp[g.k]||0));return `<div class="gr"><b><span>${g.t}</span><span>${g.k==='earn'?'$'+fmt(v)+' / $'+fmt(g.n):v+' / '+g.n}</span></b><div class="gbar"><i style="width:${v/g.n*100}%"></i></div></div>`}).join('')+`<p class="note">Reach all three goals to level up and win a cash reward. Every level makes visitors faster, hungrier and less patient, and events come more often${lvl()<5?'. New challenges unlock up to level 5':''}.</p><p class="note">Challenges so far: ${Object.keys(EVL).filter(k=>EVL[k]<=lvl()).map(k=>EVN[k]).join(', ')}.</p>`;if(h!==lvH){lvH=h;$('lvL').innerHTML=h;$('lvT').textContent='Level '+lvl()}}
  if(!$('hireS').hidden){const h=HIRE.map(H=>{const n=G.hire[H.k]||0,c=H.c(n),tot=help.filter(x=>x.kind===H.k).length;return `<div class="ur"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#eef5f4"/><circle cx="22" cy="15" r="6" fill="${H.col}"/><path d="M10 34a12 12 0 0 1 24 0z" fill="${H.col}"/></svg><div><b>${H.n}s · ${tot-n} permanent · ${n} hired</b><small>${H.d}. Wage $${wageOf(H)} each.</small></div><span class="hb"><button class="btn" data-h="${H.k}"${n||hired(G)>=beds(G)||G.money<c?' disabled':''}>${n?'Hired':hired(G)>=beds(G)?'Full':'Hire $'+fmt(c)}</button>${n?`<button class="btn alt" data-f="${H.k}">Let one go</button>`:''}</span></div>`}).join('');if(h!==hireH){hireH=h;$('hireL').innerHTML=h}const wt=hired(G)+'/'+beds(G)+' paid slots · '+(wages()?`Wages: $${wages()} every 30s · next payday in ${Math.ceil(payT)}s${unpaid?' · UNPAID, your hired crew has stopped':''}`:'No wages yet.');if($('wageL').textContent!==wt)$('wageL').textContent=wt}
- if(onBoard){
+ if(!$('up').hidden){
   const h=UPS.map(u=>{const l=G.up[u.id],mx=l>=u.max,c=u.c(l),dis=mx||G.money<c||(u.id==='help'&&!help.some(x=>x.kind!=='grd'));
    return `<div class="ur"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#fff1e6"/>${UIC[u.ic]}</svg><div><b>${u.n} · Lv ${l}</b><small>${mx?u.d(l):'Next: '+u.d(l+1)}</small></div><button class="btn" data-u="${u.id}"${dis?' disabled':''}>${mx?'Max':'$'+fmt(c)}</button></div>`}).join('');
   if(h!==upH){upH=h;$('upl').innerHTML=h}
  }
 }
 const UIC={steak:'<ellipse cx="22" cy="25" rx="13" ry="7.5" fill="#c45f2f"/><ellipse cx="22" cy="22" rx="13" ry="7.5" fill="#fff1e4"/><ellipse cx="22" cy="22" rx="10.5" ry="5.8" fill="#f2793f"/>',boot:'<path d="M15 10h10v14l8 3c2 .8 3 2.4 3 4.5V34H11V14c0-2.2 1.8-4 4-4z" fill="#8a5a35"/><path d="M11 30h25v4H11z" fill="#f6efe6"/>',bill:'<path d="M22 13l14 8-14 8-14-8z" fill="#57c063"/><path d="M22 17l7 4-7 4-7-4z" fill="#8fe394"/>',person:'<circle cx="22" cy="15" r="6" fill="#2f9e8f"/><path d="M10 34a12 12 0 0 1 24 0z" fill="#2f9e8f"/>'};
-$('upl').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=UPS.find(x=>x.id===b.dataset.u),l=G.up[u.id],c=u.c(l);if(l>=u.max||G.money<c)return;G.money-=c;G.up[u.id]++;G.lp.build++;toast(u.n+' Lv '+(l+1));upH='';hud();save()});
+$('upl').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b||b.disabled||$('up').hidden||!atSite(PM.board,1.25))return;const u=UPS.find(x=>x.id===b.dataset.u),l=G.up[u.id],c=u.c(l);if(l>=u.max||G.money<c)return;G.money-=c;G.up[u.id]++;G.lp.build++;toast(u.n+' Lv '+(l+1));upH='';hud();save()});
 
 /* Alternate cameras share the simulation, saves and original HUD. */
 let mode=0,world=null,yaw=-.48,pitch=.198,look=null,walkAngle=0;
@@ -1637,6 +1737,9 @@ function makeWorld(B){
    vec3 b=texture2D(trail,soil.xz*.225+sin(soil.zx*.72)*.073).rgb;
    vec2 p=soil.xz+.24*sin(soil.zx*2.)+(a.r-.65)*.57;
    float dist=min(abs(p.x-3.6),abs(p.x-8.1));
+   dist=min(dist,abs(p.x-${INLAND_PATH_X.toFixed(1)}));
+   float crossPath=abs(mod(p.y-.85,8.)-4.)+max(0.,3.6-p.x)+max(0.,p.x-${INLAND_PATH_X.toFixed(1)});
+   dist=min(dist,crossPath);
    dist=min(dist,abs(p.y-4.32)+max(0.,p.x-8.));
    float worn=(1.-smoothstep(.35,1.46,dist))*.57*smoothstep(.1,1.,p.x);
    diffuseColor.rgb*=mix(a,b,worn)*vec3(.92,.973,1.);
@@ -1699,7 +1802,7 @@ function makeWorld(B){
  forest.count=0;forest.frustumCulled=false;scene.add(forest);
  for(let j=0;j<355;j++){
   let x=random()*40,z=random()*86-26;
-  if(x<14&&z> -3&&z<54)continue;
+  if(x<CAMP_WIDTH+2&&z> -3&&z<54)continue;
   if(x<24&&((z>4&&z<11)||(z>22&&z<30)))continue;
   const h=2.1+random()*4.77,a=random()*3.14,b=.72+random()*.27;
   for(const angle of [a,a+1.57])put(forest,x,h*.48,z,h*(.43+random()*.22),h,1,color.setRGB(b,b,b).getHex(),angle);
@@ -2046,12 +2149,11 @@ function makeWorld(B){
   footprints();lampN=0;
   for(const lamp of lamps)lamp.visible=false;
   for(const [z,n] of [[-.1,-1],[Ymax()+.1,1]]){
-   for(let j=0;j<=6;j++){
-    const x=j*2;
-    if(j===2||j===5)lantern(x,1.157,z);
+   for(let x=0;x<=CAMP_WIDTH;x+=2){
+    if(x===4||x===CAMP_WIDTH-2)lantern(x,1.157,z);
     log(x,.48,z,.104,.98,.104,bark);
     orb(x,.971,z,.121,.046,.114,snow);
-    if(j<6)for(const y of [.32,.77]){
+    if(x<CAMP_WIDTH)for(const y of [.32,.77]){
      box(x+1,y,z,.107,.092,2,wood,Math.PI/2);
      if(y>.7)box(x+1,y+.057,z,2,.035,.105,snow);
     }
@@ -2059,8 +2161,8 @@ function makeWorld(B){
   }
   for(let j=0;j<=Ymax();j+=2){
    if(CT.some((q,i)=>ctOn(i)&&j>q.gy[0]&&j<q.gy[1]))continue;
-   log(12,.47,j,.096,.96,.096,bark);orb(12,.94,j,.105,.049,.114,snow);
-   if(j<Ymax()&&!CT.some((q,i)=>ctOn(i)&&j+1>q.gy[0]&&j+1<q.gy[1]))for(const y of [.3,.78])box(12,y,j+1,.09,.096,2,wood);
+   log(CAMP_WIDTH,.47,j,.096,.96,.096,bark);orb(CAMP_WIDTH,.94,j,.105,.049,.114,snow);
+   if(j<Ymax()&&!CT.some((q,i)=>ctOn(i)&&j+1>q.gy[0]&&j+1<q.gy[1]))for(const y of [.3,.78])box(CAMP_WIDTH,y,j+1,.09,.096,2,wood);
   }
   for(let j=0;j<59;j++){
    const z=j*.96-2;
@@ -2116,25 +2218,25 @@ function makeWorld(B){
   }
   for(let i=0;i<2;i++)if(ctOn(i)){
    const r=CT[i],z=r.qy;
-   for(let j=0;j<5;j++)box(9.3,.1+j*.175,z,.94,.166,2.8,j%2?wood:'#ac7247');
-   box(9.3,.935,z,1.1,.122,3,bark);
+   for(let j=0;j<5;j++)box(COUNTER_X,.1+j*.175,z,.94,.166,2.8,j%2?wood:'#ac7247');
+   box(COUNTER_X,.935,z,1.1,.122,3,bark);
    if(mode===0){
     for(const dz of [-1.33,1.33]){
-     box(9.3,.98,z+dz,1.14,.09,.064,wood);
-     lantern(9.63,1.15,z+dz);
+     box(COUNTER_X,.98,z+dz,1.14,.09,.064,wood);
+     lantern(COUNTER_X+.33,1.15,z+dz);
     }
-    for(let j=0;j<4;j++)box(9.62,1.015,z-.7+j*.42,.25,.028,.37,'#c69659');
-   }else if(!between(9.3,z)){for(const dz of [-1.36,1.36])log(9.3,1.32,z+dz,.07,2.64,.07,bark);
+    for(let j=0;j<4;j++)box(COUNTER_X+.32,1.015,z-.7+j*.42,.25,.028,.37,'#c69659');
+   }else if(!between(COUNTER_X,z)){for(const dz of [-1.36,1.36])log(COUNTER_X,1.32,z+dz,.07,2.64,.07,bark);
    for(const side of [-1,1]){
-    box(9.3+side*.425,2.49,z,1,.104,3.4,'#994a35',0,-side*.42);
-    box(9.3+side*.425,2.58,z,1,.088,3.43,snow,0,-side*.42);
+    box(COUNTER_X+side*.425,2.49,z,1,.104,3.4,'#994a35',0,-side*.42);
+    box(COUNTER_X+side*.425,2.58,z,1,.088,3.43,snow,0,-side*.42);
    }
    }
-   for(let j=0;j<G.ctr[i];j++)fish(9.26,1.13+Math.floor(j/3)*.146,z+(j%3-1)*.79,true,.24,.98);
+   for(let j=0;j<G.ctr[i];j++)fish(COUNTER_X-.04,1.13+Math.floor(j/3)*.146,z+(j%3-1)*.79,true,.24,.98);
    const height=stock(r.cash,'$',G.cash[i]);
    pad(r.pad,'Serve '+G.ctr[i],'#e9913e');pad(r.cash,'$'+G.cash[i],'#16a84a',2,height+.41);
    if(has('line2'))for(let j=0;j<6;j++){
-    const u=10.6+j*1.25;log(u,.32,z,.046,.64,.046,iron);orb(u,.68,z,.083,.083,.083,gold);
+    const u=COUNTER_X+1.3+j*1.25;log(u,.32,z,.046,.64,.046,iron);orb(u,.68,z,.083,.083,.083,gold);
     if(j<5)box(u+.625,.52,z,1.25,.068,.042,'#8c3430');
    }
   }
@@ -2340,7 +2442,11 @@ function makeWorld(B){
    const pt=state&&screen(h.x,2.19,h.y);if(pt)label(state,pt[0],pt[1],'#b72c29',true);
   }
   let gd=guide();
-  if(!gd){
+  if(gd&&displayedOffer&&gd[0][0]===displayedOffer.pad.x&&gd[0][1]===displayedOffer.pad.y)gd=null;
+  const controlsTop=$('campControls').getBoundingClientRect().top;
+  const cargoY=Math.min(H-86,controlsTop-18);
+  const guideY=Math.min(H-116,cargoY-30);
+  if(!gd&&siteButton.hidden){
    const near=[...avail(),...rpads()].find(p=>Math.hypot(G.px-p.x,G.py-p.y)<1.55);
    if(near){
     label(near.n+' $'+fmt(near.p-(G.paid[near.id]||0)),W/2,H-119,'#593823ef',true);
@@ -2357,9 +2463,9 @@ function makeWorld(B){
     const d=Math.atan2(x-G.px,G.py-z)-a;
     g.font='600 13px system-ui';
     const dir=Math.round(d*4/Math.PI)%8;
-    g.save();g.translate(W/2-g.measureText(name).width/2-22,H-116);g.rotate(dir*Math.PI/4);
+    g.save();g.translate(W/2-g.measureText(name).width/2-22,guideY);g.rotate(dir*Math.PI/4);
     circ(0,0,10,'#9a491d');poly([[0,-7],[6,5],[0,2],[-6,5]],'#fff');g.restore();
-    label(name,W/2,H-116,bad?'#b83022':'#9a491d',true);
+    label(name,W/2,guideY,bad?'#b83022':'#9a491d',true);
    }else if(mode===0){
     const pt=vec.set(x,.04,z).project(cam),tx=(1+pt.x)*W/2,ty=(1-pt.y)*H/2;
     const y0=ty-(name==='Grab fish'||name==='Collect cash'?64:42)-(RMQ.matches?0:Math.sin(T*4)*3);
@@ -2367,10 +2473,10 @@ function makeWorld(B){
     const arrowY=blocked?ty-27:y0;
     g.fillStyle=bad?'#af392a':'#c2762b';g.strokeStyle='#fff';g.lineWidth=2;
     g.beginPath();g.moveTo(tx-8,arrowY+16);g.lineTo(tx+8,arrowY+16);g.lineTo(tx,arrowY+26);g.closePath();g.fill();g.stroke();
-    label(name,blocked?W/2:tx,blocked?H-116:y0,bad?'#af392a':'#624626ed',true);
+    label(name,blocked?W/2:tx,blocked?guideY:y0,bad?'#af392a':'#624626ed',true);
    }else label('◇ '+name,u,Math.min(v-22,headY-81),bad?'#b83022':'#b34b16',true);
   }
-  if(G.stack.length)label((G.stack[0]==='f'?'Raw ':'Cooked ')+G.stack.length+'/'+cap(),W/2,H-86,'#152739ed',true);
+  if(G.stack.length)label((G.stack[0]==='f'?'Raw ':'Cooked ')+G.stack.length+'/'+cap(),W/2,cargoY,'#152739ed',true);
   const dist=p=>Math.hypot(p.x-G.px,p.z-G.py);
   for(const p of labels.sort((a,b)=>b.priority-a.priority||dist(a)-dist(b))){
    if(dist(p)>(mode===1?4.35:12)&&!p.priority)continue;
@@ -2465,6 +2571,12 @@ cv.addEventListener('pointermove',e=>{if(look&&look.id===e.pointerId){
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const endJoy=e=>{if(look?.id===e.pointerId)look=null;if(e.pointerId===joy.id){joy.on=false;joy.dx=joy.dy=0}};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
+addEventListener('keydown',e=>{
+ if(e.code!=='Space'||siteButton.hidden||siteButton.disabled)return;
+ if(e.target!==siteButton&&e.target.closest('button,input,textarea,select,[contenteditable]'))return;
+ e.preventDefault();
+ if(!e.repeat)useSite(displayedOffer);
+});
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
 addEventListener('keydown',e=>{const k=KM[e.code];if(e.code==='Escape')$('journal').hidden=true;if(k&&!e.target.closest('.sheet')){key[k]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)key[k]=0});
@@ -2516,7 +2628,7 @@ function reset(){
  $('steer').hidden=true;controlHint();
  tending=standing=0;fireGuide=false;$('journal').hidden=true;
  $('sound').textContent=G.sound?'Sound on':'Sound off';
- unpaid=false;soldR=kcap()*.5;soldAcc=0;soldT=0;custT=0;gInt=2;payT=PAYDAY;ev={type:null};evT=45;bear=null;gulls=[];hireH='';lvH='';$('dec').hidden=true;$('lvO').hidden=true;lastEvK='';cook=[[],[],[],[]];rep=[0,0,0,0];cust=[];riots=[];riot.on=false;flies=[];parts=[];floats=[];pops={};hold=null;rebuildHelpers();buildFence();camX=G.px;camY=G.py;lastMoney=-1;lastB=-1;lastMood='';upH='';onBoard=false;$('up').hidden=true;$('hint').hidden=!!G.moved||!!mode;$('ov').hidden=!(G.lh&&!G.lhs);if(G.winter?.closed)showLoss()}
+ unpaid=false;soldR=kcap()*.5;soldAcc=0;soldT=0;custT=0;gInt=2;payT=PAYDAY;ev={type:null};evT=45;bear=null;gulls=[];hireH='';lvH='';$('dec').hidden=true;$('lvO').hidden=true;lastEvK='';cook=[[],[],[],[]];rep=[0,0,0,0];cust=[];riots=[];riot.on=false;flies=[];parts=[];floats=[];pops={};completedAt=pressedOffer=displayedOffer=null;pl.mv=false;siteButton.hidden=true;collide();rebuildHelpers();buildFence();camX=G.px;camY=G.py;lastMoney=-1;lastB=-1;lastMood='';upH='';$('up').hidden=true;$('hint').hidden=!!G.moved||!!mode;$('ov').hidden=!(G.lh&&!G.lhs);if(G.winter?.closed)showLoss()}
 
 /* ---------- boot ---------- */
 function resize(){W=cv.clientWidth;H=cv.clientHeight;DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);s=clamp(Math.min(W/15,H/12.5),20,44)}
@@ -2525,6 +2637,7 @@ let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(W){if(!document.hidden&&$('menu').hidden&&$('lost').hidden&&$('dec').hidden&&$('lvO').hidden&&$('journal').hidden&&$('ov').hidden)update(dt);
+ refreshSiteAction();
  if(world){
   try{world()}catch(err){
    console.error(err);world=null;mode=0;$('scene').hidden=true;$('camera').textContent='Explorer';
