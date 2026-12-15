@@ -14,8 +14,8 @@ Use **V** or tap the camera button to cycle between Classic, Explorer (third per
 
 - Drag anywhere (or use the arrow keys / WASD) to walk.
 - Walk onto a dock to pick up raw fish, drop them on a grill's left spot, and pick up cooked fish on the right.
-- Stock the counter. Visitors buy fish and leave cash on the green spot.
-- Stop at a marked site and tap its price, or press **Space**, to build or upgrade. If you have part of the price, the button shows how much you can contribute. Gold markers open the next area.
+- Stock the counter from inside the fence. Visitors leave cash on the green spot. The north cashier costs $400 and the south cashier costs $2,000. Each sends sales from their own window straight to your wallet.
+- Walk onto a marked pad to pay toward a building or equipment upgrade. Stay to finish, or step off and come back with more cash. Walk off and back on for the next equipment level. Gold markers open the next area.
 - Upgrade docks and grills on the spots next to them; hire runners, servers and guards.
 - Drop unwanted items in a trash bin.
 - Tap **Hire** to fill two paid slots, with at most one runner, one server and one guard. Build the bunkhouse to unlock the third slot. Older saves keep one worker per role in menu order up to the limit and receive a refund for extra hires. Hired workers draw wages every 30 seconds from sales counters first and then your wallet. They pause if there isn’t enough cash. Helpers built on the map are permanent and have no wages.

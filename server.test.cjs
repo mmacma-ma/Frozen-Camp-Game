@@ -16,8 +16,8 @@ const sandbox = {document,window:el(),location:{protocol:'file:'},performance,
   setInterval:noop,setTimeout:noop,requestAnimationFrame:noop};
 vm.runInNewContext(source.slice(0,source.lastIndexOf('}'))+
   'window.tick=()=>{planServers(1/60);for(const h of help)helperStep(h,1/60)};'+
-  'window.market={width:CAMP_WIDTH,counters:CT,grills:GR,spawn:spawnGroup,riot:startRiot,act:doAct,collide,'+
-  'step:()=>update(1/30),pauseArrivals:()=>{gInt=Infinity;evT=Infinity}};'+
+  'window.market={width:CAMP_WIDTH,counters:CT,grills:GR,spawn:spawnGroup,riot:startRiot,act:()=>{updateSiteContact();doAct()},collide,'+
+  'cashierSites:CT.map(c=>PM[c.cashierId]),flights:()=>flies,step:()=>update(1/30),pauseArrivals:()=>{gInt=Infinity;evT=Infinity}};'+
   'window.strike=on=>{ev=on?{type:"strike",on:true}:{type:null}};}',sandbox);
 const {__fc:f,tick,strike,market}=sandbox.window;
 const advance=n=>{for(let j=0;j<n;j++)tick()};
@@ -143,6 +143,59 @@ for(const c of four){
 stepMarket(8);
 assert.deepEqual(Array.from(f.G.cash),[10,35]);
 assert.ok(four.every(c=>c.dead));assert.equal(f.cust().length,0);
+
+// A counter needs its own completed cashier purchase, including in older saves.
+const sites=market.cashierSites;
+openMarket({heater:1,expand:1,expand2:1,grill3:1});
+f.G.money=400;standAt([sites[1].x,sites[1].y]);
+for(let i=0;i<30;i++)market.act();
+assert.equal(f.G.money,400,'the south cashier unlocks only after its counter opens');
+
+openMarket({...southOpen,cashier:1,heater:1});
+standAt([sites[1].x,sites[1].y]);f.G.money=400;
+for(let i=0;i<30;i++)market.act();
+assert.equal(f.G.paid.cashier2,400);assert.ok(!f.G.un.cashier2);
+f.load(JSON.parse(JSON.stringify(f.G)));f.G.money=1599;
+for(let i=0;i<30;i++)market.act();
+assert.equal(f.G.paid.cashier2,1999);assert.ok(!f.G.un.cashier2);
+f.G.money=1;market.act();assert.equal(f.G.un.cashier2,1);
+assert.equal(f.G.money,0);assert.equal(f.G.paid.cashier2,undefined);
+
+for(const [northStaff,southStaff] of [[false,false],[true,false],[false,true],[true,true]]){
+  const oldSave=northStaff&&!southStaff;
+  const staffed=[northStaff,southStaff];
+  openMarket({...southOpen,line2:0,heater:1,...(oldSave?{cashier:1}:{})});
+  f.G.money=2700;f.G.cash=[15,20];
+  let wallet=2700;
+  for(const [k,site] of sites.entries()){
+    if(!staffed[k]||f.G.un[site.id])continue;
+    assert.equal(site.p,k===0?400:2000);standAt([site.x,site.y]);
+    for(let i=0;i<30;i++)market.act();
+    wallet-=site.p;assert.equal(f.G.money,wallet);
+  }
+  f.load(JSON.parse(JSON.stringify(f.G)));market.pauseArrivals();
+  for(const [k,c] of market.counters.entries())assert.equal(!!f.G.un[c.cashierId],staffed[k]);
+  standAt(north.pad);market.spawn(2,12,{want:1});stepMarket(4);
+  f.G.ctr=[1,1];stepMarket(.2);
+  const payments=market.flights().filter(p=>p.t==='$');
+  const expectedCash=[15,20];
+  for(const [k,c] of market.counters.entries()){
+    const [x,y]=c.till;
+    assert.ok(x>c.x0&&x<c.x1&&y>c.y0&&y<c.y1,'register sits on its counter');
+    assert.ok(c.cashier[0]<c.x0&&Math.hypot(c.cashier[0]-x,c.cashier[1]-y)<1.2);
+    const dest=staffed[k]?c.till:c.cash;
+    const fromThisWindow=payments.filter(p=>p.a[0]>market.width&&Math.abs(p.a[1]-c.qy)<.1);
+    assert.ok(fromThisWindow.length&&fromThisWindow.every(p=>p.b[0]===dest[0]&&p.b[1]===dest[1]));
+    if(staffed[k])wallet+=5;
+    else expectedCash[k]+=5;
+  }
+  assert.equal(f.G.earned,10);assert.equal(f.G.money,wallet);
+  assert.deepEqual(Array.from(f.G.cash),expectedCash);
+  for(const c of market.counters){standAt(c.cash);for(let i=0;i<7;i++)market.act()}
+  assert.equal(f.G.money,wallet+expectedCash[0]+expectedCash[1]);
+  assert.deepEqual(Array.from(f.G.cash),[0,0]);
+}
+console.log('Both cashier upgrades, all four staffing combinations, local payments and old saves passed.');
 
 // A full line must evacuate safely, including a back-of-line customer who times out.
 openMarket({spit2:1});

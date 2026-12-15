@@ -15,7 +15,7 @@ const sandbox = {document,window:el(),location:{protocol:'file:'},performance,
   addEventListener:noop,matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},
   setInterval:noop,setTimeout:noop,requestAnimationFrame:noop};
 vm.runInNewContext(source.slice(0,source.lastIndexOf('}'))+
- 'window.PADS=PADS;window.avail=avail;window.act=doAct;window.size=Ymax;window.offer=nearbyOffer;window.buy=useSite;window.collide=collide;window.grills=GR;window.docks=SRC;window.tick=()=>{update(.05);$("lvO").hidden=true};window.dawn=()=>{G.clock=119.99;coastStep(.05)};window.retry=resumeWinter;window.riot=startRiot;window.sale=n=>pay({k:0,want:n});window.snapshot=()=>JSON.parse(JSON.stringify(G));}', sandbox);
+ 'window.PADS=PADS;window.avail=avail;window.act=()=>{updateSiteContact();doAct()};window.size=Ymax;window.inland=INLAND_PATH_X;window.collide=collide;window.grills=GR;window.docks=SRC;window.tick=()=>{update(.05);$("lvO").hidden=true};window.dawn=()=>{G.clock=119.99;coastStep(.05)};window.retry=resumeWinter;window.riot=startRiot;window.sale=n=>pay({k:0,want:n,x:queueX(0),y:CT[0].qy});window.snapshot=()=>JSON.parse(JSON.stringify(G));}', sandbox);
 const {__fc:f,tick,dawn,retry,riot,sale,snapshot}=sandbox.window;
 const basic={boat:1,spit2:1};
 const auto={...basic,runner:1,server:1,board:1,heater:1,cashier:1,tea:1};
@@ -68,50 +68,58 @@ assert.equal(f.G.winter.morale,2,'storm duty cannot be skipped');
 load(ridge,{day:12});sale(525);f.G.done=[true,true];f.G.done[9]=true;dawn();
 assert.equal(f.G.winter.morale,3,'storm duty counts toward quota');
 console.log('PASS crew limits, refunds, missed pay, quotas and storm duty');
-const {PADS,avail,act,size,offer,buy,collide,grills,docks}=sandbox.window;
+const {PADS,avail,act,size,collide,grills,docks,inland}=sandbox.window;
+const place=(x,y)=>{f.set(x,y);collide()};
+const stand=(steps=35)=>{for(let i=0;i<steps;i++)act()};
+
 load({}, {money:500000});
 const g=f.G;
 for(const p of PADS){
  assert(avail().includes(p),p.id);
  assert(p.y<size(),p.id+' outside camp');
- f.set(p.x,p.y);collide();
- const money=g.money;
- for(let i=0;i<35;i++)act();
- assert.equal(g.money,money,'standing on '+p.id+' must be free');
- const quote=offer();
- assert.equal(quote?.pad.id,p.id,p.id+' must be reachable');
- buy(quote);
- assert(g.un[p.id],p.id+' not built');
- assert.equal(g.money,money-p.p);
- buy(quote);
- assert.equal(g.money,money-p.p,'one press can buy only one project');
+ place(p.x,p.y);
+ const before=g.money;
+ act();
+ assert.ok(g.money<before,'entering '+p.id+' must start the purchase');
+ stand();
+ assert.equal(g.un[p.id],1,p.id+' must finish on foot');
+ assert.equal(g.money,before-p.p,'charge the exact price for '+p.id);
 }
-assert.equal(size(),52);assert.equal(Object.keys(g.un).length,37);
+assert.equal(size(),52);assert.equal(Object.keys(g.un).length,38);
 for(let i=0;i<4;i++)for(const [id,point,levels] of [
  ['g'+i,grills[i].rp,g.gl],['d'+i,docks[i].up,g.dl]
 ]){
  const level=levels[i];
- f.set(...point);collide();
- for(let j=0;j<20;j++)act();
- assert.equal(levels[i],level,id+' must wait for a purchase');
- const quote=offer();
- assert.equal(quote?.pad.id,id);
- buy(quote);buy(quote);
- assert.equal(levels[i],level+1,id+' advances one level per purchase');
+ place(...point);stand();
+ assert.equal(levels[i],level+1,id+' upgrades on foot');
+ const money=g.money;
+ stand();assert.equal(g.money,money,id+' needs another visit for the next level');
+ assert.equal(g.paid[id],undefined);
 }
-console.log('PASS all 37 buildings and 8 equipment pads are reachable and require a purchase');
+console.log('PASS walk-on purchases at all 38 projects and eight equipment pads');
 
 const site=PADS[0];
 load({}, {money:18,paid:{spit2:3},px:site.x,py:site.y});
-const partial=offer();
-assert.equal(partial.due,22);
-f.G.money+=6;
-buy(partial);
-assert.equal(f.G.money,6,'spend only the quoted contribution');
-assert.equal(f.G.paid.spit2,21);
-const finish=offer();
-f.set(2,2);buy(finish);
-assert.equal(f.G.money,6,'walking away cancels a stale purchase');
-f.load(snapshot());f.set(site.x,site.y);buy(offer());
-assert.equal(f.G.money,2);assert.equal(f.G.un.spit2,1);
-console.log('PASS existing contributions, stale presses and exact remaining price');
+act();assert.equal(f.G.money,16);assert.equal(f.G.paid.spit2,5);
+place(4,5);stand();assert.equal(f.G.money,16,'step off to stop spending');
+f.load(snapshot());assert.equal(f.G.paid.spit2,5);
+place(site.x,site.y);stand();
+assert.equal(f.G.paid.spit2,21);assert.equal(f.G.money,0);
+f.G.money+=6;stand();assert.equal(f.G.un.spit2,1);assert.equal(f.G.money,2);
+f.load(snapshot());stand();assert.equal(f.G.money,2,'standing through a reload must not buy the next level');
+place(...grills[0].out);act();place(site.x,site.y);act();
+assert.equal(f.G.paid.g0,2,'return to a completed build pad to fund its equipment');
+console.log('PASS partial payments, leaving, resuming and one level per visit');
+
+load({board:1},{px:5.4,py:10.55});
+tick();assert.equal(document.getElementById('up').hidden,false,'walk onto the board to open upgrades');
+document.getElementById('up').hidden=true;
+tick();assert.ok(document.getElementById('up').hidden,'closing the board lasts until re-entry');
+place(inland,9);tick();place(5.4,10.55);tick();assert.equal(document.getElementById('up').hidden,false);
+place(inland,9);tick();assert.ok(document.getElementById('up').hidden);
+load({expand:1,expand2:1,expand3:1,expand4:1,expand5:1,runner:1,grill3:1,server:1,heater:1,radio:1},{money:20000});
+for(const x of [inland-.6,inland,inland+.6])for(let y=.5;y<size()-.4;y+=.15){
+ place(x,y);act();assert.equal(f.G.px,x);assert.equal(f.G.py,y);
+}
+assert.equal(f.G.money,20000);assert.deepEqual({...f.G.paid},{});
+console.log('PASS automatic board entry and clear travel lane across all six areas');
