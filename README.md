@@ -2,11 +2,11 @@
 
 A tap-and-drag idle arcade game set on a snowy shore. Walk your survivor around a fenced camp, grab fish from the docks, grill them, serve hungry visitors and spend the cash on build spots that grow the camp across six areas, from the first dock to Aurora Ridge.
 
-Keep `index.html`, `arctic.js` and `three.min.js` in the same folder. Open `index.html` in a modern browser or serve the folder as a static site. Three.js r160 is bundled under its MIT license. Devices without WebGL fall back to the original lightweight canvas renderer.
+Keep `index.html`, `three.min.js` and the `fonts` folder together. Open `index.html` in a modern browser or serve the folder as a static site. Three.js r160 is bundled under its MIT license. The Lilita One and Nunito fonts are bundled under the SIL Open Font License. Devices without WebGL fall back to the original lightweight canvas renderer.
 
 ## Cameras and controls
 
-Classic opens by default with a fixed isometric view of the same 3D camp as Explorer and Aerial. Your camera choice is saved locally. The 3D scene uses a generated mountain panorama, spruce and terrain textures bundled in `arctic.js`, articulated character meshes and animated water.
+Classic opens by default with a fixed isometric view of the same 3D camp as Explorer and Aerial. Your camera choice is saved locally. The 3D scene has a cartoon look: stepped toon shading with bold outlines, big-headed chibi characters, chunky snowy pines, low-poly peaks across the lake and bright animated water with foam. Everything is drawn in code, so there are no texture files to download.
 
 Use **V** or tap the camera button to cycle between Classic, Explorer (third person) and Aerial. Switching cameras preserves your camp, inventory and position. In Explorer, drag on the left half to walk and on the right half to look around. On a keyboard, use WASD or the arrow keys to move and Q/E to turn. Optional sound is in the menu.
 
