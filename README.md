@@ -25,9 +25,9 @@ Use **V** or tap the camera button to cycle between Classic, Explorer (third per
 
 ## Survival
 
-Building the fishing boat starts Survival with 3 morale. Choose Relaxed in the menu before building the boat to play without morale losses.
+Winter arrives when you build your first fish runner. A panel then asks you to choose Survival, which starts with 3 morale, or Relaxed, which has days and nights but no goals or morale losses.
 
-- Sell 40 fish to visitors on day 1. Sales by servers count. Targets increase over time and with new grills and counters. Each morning sets the target for the entire day.
+- Sell 45 fish to visitors on day 1. Sales by servers count. Targets grow by 12 a day and with new grills, counters and areas, and never drop far below what the camp sold the day before. Each morning sets the target for the entire day.
 - Starting on day 2, complete a shore job each day. The quota rises to two on the south shore and three at Drift Bay, starting the next morning. On storm days the starred assignment must be one of the completed jobs. Tap the forecast to see the tasks.
 - Every third day brings a higher target and less patient visitors. A bear hunt is due from 36 seconds into the shift when a runner or server is on duty and the camp is clear of other events.
 - At dawn, lose 1 morale per missed goal and 1 each for riots, missed payroll and losing a worker to a bear. Each penalty counts once per day. A clean day restores 1 morale, up to 3.
@@ -39,11 +39,11 @@ Run `node winter.test.cjs` for survival, bear hunts and evacuation checks. Run `
 
 - Open Drift Bay from the cove. Choose a market for export orders, a bunkhouse for a third paid slot or a radio station for relay runs. You can eventually build all three.
 - Combine the radio station and lighthouse to reach Aurora Ridge. Build the field hospital and weather station in either order to unlock the rescue base. Complete the Aurora evacuation to bring the survivors home.
-- Expand carefully. The final daily target reaches 420 sales and 525 during storms. Train helpers and upgrade production before taking on another area.
+- Expand carefully. A fully built camp starts from 570 sales a day and 713 during storms. Train helpers at the upgrade board before taking on another area, because untrained crews cannot carry enough fish.
 
 ## Nights and shore jobs
 
-After building the fishing boat, tap the forecast to pause and choose a job. Each day lasts two minutes, including 35 seconds of night. Cold makes workers slower and visitors less patient. Stand on the orange Stoke pad to warm camp for 70 seconds. The brazier protects the crew at night. The furnace provides permanent warmth and improves demand.
+Once winter has arrived, tap the forecast to pause and choose a job. Each day lasts two minutes, including 35 seconds of night. Cold makes workers slower and visitors less patient. Stand on the orange Stoke pad to warm camp for 70 seconds. The brazier protects the crew at night. The furnace provides permanent warmth and improves demand.
 
 Each job pays once per day. Unfinished jobs carry over at dawn. Canceling a delivery forfeits packed fish.
 
