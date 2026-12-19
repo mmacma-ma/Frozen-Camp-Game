@@ -26,11 +26,11 @@ load({},{});for(let n=0;n<2600;n++)tick();
 assert.equal(f.G.winter,null);
 load(basic,{clock:115});
 assert.equal(f.G.clock,0);
-assert.equal(f.G.winter.goal,40);
+assert.equal(f.G.winter.goal,45);
 sale(30);dawn();assert.equal(f.G.winter.morale,2);
-sale(47);f.G.done[0]=true;dawn();
+sale(f.G.winter.goal);f.G.done[0]=true;dawn();
 assert.equal(f.G.winter.morale,3);assert.ok(f.G.winter.storm);
-assert.equal(f.G.winter.goal,68);
+assert.equal(f.G.winter.goal,86);
 const start=f.G.money;f.G.money=3000;riot();dawn();
 assert.ok(f.G.winter.closed);
 const saved=snapshot();f.load(saved);tick();
@@ -45,6 +45,24 @@ for(let i=0;i<12000&&!f.G.winter.closed;i++)tick();
 assert.ok(f.G.winter.closed&&f.G.day<=4);
 console.log('PASS tutorial, migration, recovery, storm, defeat, reload, retry, relaxed and idle closure on day',f.G.day);
 
+// A fresh camp meets winter only after its first fish runner, and the player picks the mode.
+{
+  const el=id=>sandbox.document.getElementById(id);
+  f.load({v:1,season:false,un:{spit2:1,boat:1},money:500,moved:true});
+  for(let n=0;n<400;n++)tick();
+  assert.equal(f.G.winter,null);assert.equal(f.G.clock,0,'no day clock before winter');
+  f.load(JSON.parse(JSON.stringify(f.G)));assert.equal(f.G.season,false,'a boat alone never starts winter after a reload');
+  const runner=sandbox.window.PADS.find(p=>p.id==='runner');
+  f.G.money=runner.p;f.set(runner.x,runner.y);for(let n=0;n<40;n++)sandbox.window.act();
+  assert.equal(f.G.un.runner,1);assert.equal(el('winO').hidden,false,'winter intro appears');
+  el('winS').onclick();
+  assert.ok(f.G.season&&f.G.winter&&!f.G.relaxed);assert.equal(f.G.winter.goal,45);
+  f.load({v:1,season:false,un:{spit2:1,boat:1,runner:1},money:0,moved:true});
+  el('winR').onclick();
+  assert.ok(f.G.season&&f.G.relaxed&&!f.G.winter);
+  console.log('PASS winter starts after the first runner with a Survival or Relaxed choice');
+}
+
 // Existing crews retain one of each role until the paid slots fill.
 load(auto,{hire:{run:3,srv:3,grd:2}});
 assert.deepEqual({...snapshot().hire},{run:1,srv:1,grd:0});
@@ -57,17 +75,17 @@ assert.deepEqual({...snapshot().hire},{run:0,srv:1,grd:1});
 f.G.un.bunks=1;f.hire('run');f.hire('run');
 assert.equal(f.G.money,credit-180);assert.equal(f.wages(),24);
 assert.equal(f.help().filter(h=>h.a<0).length,3);
-f.G.money=0;f.payday();f.payday();sale(40);dawn();
+f.G.money=0;f.payday();f.payday();sale(f.G.winter.goal);dawn();
 assert.equal(f.G.winter.morale,2,'only one missed payroll penalty');
 const south={...auto,expand:1,expand2:1};
 load(south,{day:2});assert.equal(f.G.winter.quota,2);
 const ridge={...south,expand3:1,expand4:1,expand5:1,radio:1,lighthouse:1,market:1,lab:1,clinic:1,rescue:1,grill2:1,grill3:1,grill4:1,counter2:1};
 load(ridge,{day:12});
-assert.equal(f.G.winter.quota,3);assert.equal(f.G.winter.goal,525);
+assert.equal(f.G.winter.quota,3);assert.equal(f.G.winter.goal,713);
 assert.equal(f.G.winter.priority,9);
-sale(525);f.G.done=[true,true,true];dawn();
+sale(713);f.G.done=[true,true,true];dawn();
 assert.equal(f.G.winter.morale,2,'storm duty cannot be skipped');
-load(ridge,{day:12});sale(525);f.G.done=[true,true];f.G.done[9]=true;dawn();
+load(ridge,{day:12});sale(713);f.G.done=[true,true];f.G.done[9]=true;dawn();
 assert.equal(f.G.winter.morale,3,'storm duty counts toward quota');
 console.log('PASS crew limits, refunds, missed pay, quotas and storm duty');
 const {PADS,avail,act,size,collide,grills,docks,inland}=sandbox.window;
@@ -86,6 +104,8 @@ for(const p of PADS){
  stand();
  assert.equal(g.un[p.id],1,p.id+' must finish on foot');
  assert.equal(g.money,before-p.p,'charge the exact price for '+p.id);
+ // The first runner brings winter. Choose a mode so building can continue.
+ if(!sandbox.document.getElementById('winO').hidden)sandbox.document.getElementById('winS').onclick();
 }
 assert.equal(size(),52);assert.equal(Object.keys(g.un).length,39);
 for(let i=0;i<4;i++)for(const [id,point,levels] of [

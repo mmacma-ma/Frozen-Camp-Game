@@ -201,6 +201,7 @@ button:focus-visible{outline:3px solid #2f8ad6;outline-offset:2px}
  <claude-share></claude-share>
 </section>
 <div class="ov" id="dec" hidden><div class="panel"><h2 id="decT">Workers on strike!</h2><p id="decP"></p><div class="acts"><button class="btn" id="decY">Pay</button><button class="btn alt" id="decN">Say no</button></div></div></div>
+<div class="ov" id="winO" hidden><div class="panel"><h2>Winter is coming!</h2><p>From now on every day lasts two minutes and ends with a freezing night. In Survival, sell enough fish each day to keep your crew's spirits up. Missed targets, riots and unpaid wages cost morale, and at zero the crew leaves camp.</p><div class="acts"><button class="btn" id="winS">Start Survival</button><button class="btn alt" id="winR">Relaxed · no goals</button></div></div></div>
 <div class="ov" id="lvO" hidden><div class="panel"><h2 id="lvOT">Level 2!</h2><p id="lvOP"></p><button class="btn" id="lvOB">Keep going</button></div></div>
 <div class="ov" id="ov" hidden><div class="panel"><h2>Lighthouse online!</h2><p>Build a radio station in Drift Bay to open Aurora Ridge. Build the weather station and hospital there, then launch an evacuation from the rescue base.</p><button class="btn" id="ovB">Keep playing</button></div></div>
 </div>
@@ -240,56 +241,56 @@ const freshSushi=()=>({raw:0,ready:0,stock:0,elapsed:0,open:false,next:0});
 const PADS=[
  {id:'spit2',n:'Second spit',p:25,x:6,y:5.2,ic:'steak',d:'Grill two fish at once'},
  {id:'boat',n:'Fishing boat',p:60,x:1.35,y:4.7,ic:'boat',req:'spit2',d:'Fish arrive twice as fast'},
- {id:'runner',n:'Fish runner',p:100,x:3.6,y:5.65,ic:'person',req:'boat',d:'A helper carries fish to the grill'},
- {id:'tea',n:'Hot tea stand',p:120,x:2.1,y:7.3,ic:'tea',req:'runner',d:'Visitors wait 50% longer before getting angry'},
- {id:'line2',n:'Second line',p:200,x:10.45,y:4.0,ic:'line',req:'runner',d:'Visitors queue in two lanes, so more can come'},
- {id:'board',n:'Upgrade board',p:150,x:5.4,y:10.55,ic:'up',req:'runner',d:'Buy bigger arms, boots and recipes'},
- {id:'server',n:'Server',p:220,x:8,y:11,ic:'person',req:'board',d:'A helper stocks the counter'},
- {id:'guard',n:'Camp guard',p:300,x:14.15,y:4.05,ic:'shield',req:'board',d:'Chases rioters out of the camp'},
- {id:'heater',n:'Warm brazier',p:300,x:14.15,y:1.45,ic:'flame',req:'server',d:'Warms nights and lifts demand'},
+ {id:'runner',n:'Fish runner',p:130,x:3.6,y:5.65,ic:'person',req:'boat',d:'A helper carries fish to the grill'},
+ {id:'tea',n:'Hot tea stand',p:160,x:2.1,y:7.3,ic:'tea',req:'runner',d:'Visitors wait 30% longer before getting angry'},
+ {id:'line2',n:'Second line',p:260,x:10.45,y:4.0,ic:'line',req:'runner',d:'Visitors queue in two lanes, so more can come'},
+ {id:'board',n:'Upgrade board',p:200,x:5.4,y:10.55,ic:'up',req:'runner',d:'Buy bigger arms, boots and recipes'},
+ {id:'server',n:'Server',p:300,x:8,y:11,ic:'person',req:'board',d:'A helper stocks the counter'},
+ {id:'guard',n:'Camp guard',p:400,x:14.15,y:4.05,ic:'shield',req:'board',d:'Chases rioters out of the camp'},
+ {id:'heater',n:'Warm brazier',p:400,x:14.15,y:1.45,ic:'flame',req:'server',d:'Warms nights and lifts demand'},
  cashierUpgrade(CT[0],'North counter cashier',400,'heater'),
- {id:'expand',n:'Expand the camp',p:600,x:14.15,y:10.6,ic:'expand',req:'server',d:'Opens new ground to build on'},
- {id:'hole2',n:'Ice-fishing hut',p:500,x:2.3,y:14.5,ic:'fish',req:'expand',d:'A second dock full of fish'},
- {id:'grill2',n:'Big grill',p:750,x:6,y:14.5,ic:'flame',req:'hole2',d:'Cooks three fish at once'},
- {id:'runner2',n:'Second runner',p:900,x:3.3,y:17.2,ic:'person',req:'grill2',d:'A helper for the big grill'},
- {id:'server3',n:'Big grill server',p:800,x:14.15,y:14.5,ic:'person',req:'grill2',d:'Carries cooked fish from the big grill to the counter'},
- {id:'furnace',n:'Great furnace',p:2000,x:6,y:18.3,ic:'furnace',req:'runner2',d:'Permanent warmth and higher demand'},
- {id:'expand2',n:'Expand south',p:1500,x:14.15,y:18.6,ic:'expand',req:'furnace',d:'More shore and a second gate'},
- {id:'hole3',n:'Seal rock dock',p:1200,x:2.3,y:22.5,ic:'fish',req:'expand2',d:'A third dock full of fish'},
- {id:'grill3',n:'Fire pit grill',p:1600,x:6,y:22.5,ic:'flame',req:'hole3',d:'Cooks three fish at once'},
- {id:'counter2',n:'Second counter',p:2000,x:CT[1].pad[0],y:CT[1].pad[1],ic:'counter',req:'grill3',d:'Opens the south gate to more visitors'},
+ {id:'expand',n:'Expand the camp',p:800,x:14.15,y:10.6,ic:'expand',req:'server',d:'Opens new ground to build on'},
+ {id:'hole2',n:'Ice-fishing hut',p:700,x:2.3,y:14.5,ic:'fish',req:'expand',d:'A second dock full of fish'},
+ {id:'grill2',n:'Big grill',p:1000,x:6,y:14.5,ic:'flame',req:'hole2',d:'Cooks three fish at once'},
+ {id:'runner2',n:'Second runner',p:1200,x:3.3,y:17.2,ic:'person',req:'grill2',d:'A helper for the big grill'},
+ {id:'server3',n:'Big grill server',p:1100,x:14.15,y:14.5,ic:'person',req:'grill2',d:'Carries cooked fish from the big grill to the counter'},
+ {id:'furnace',n:'Great furnace',p:3000,x:6,y:18.3,ic:'furnace',req:'runner2',d:'Permanent warmth and higher demand'},
+ {id:'expand2',n:'Expand south',p:2300,x:14.15,y:18.6,ic:'expand',req:'furnace',d:'More shore and a second gate'},
+ {id:'hole3',n:'Seal rock dock',p:1800,x:2.3,y:22.5,ic:'fish',req:'expand2',d:'A third dock full of fish'},
+ {id:'grill3',n:'Fire pit grill',p:2400,x:6,y:22.5,ic:'flame',req:'hole3',d:'Cooks three fish at once'},
+ {id:'counter2',n:'Second counter',p:3000,x:CT[1].pad[0],y:CT[1].pad[1],ic:'counter',req:'grill3',d:'Opens the south gate to more visitors'},
  cashierUpgrade(CT[1],'South counter cashier',2000,'counter2'),
  {id:'sushi',n:'Sushi table',p:2400,x:SUSHI.x,y:SUSHI.y,ic:'sushi',req:'counter2',d:'Drop off raw fish, then take nigiri to the south counter. Sushi sells for double.'},
- {id:'runner3',n:'Third runner',p:1800,x:3.3,y:25.2,ic:'person',req:'counter2',d:'A helper for the fire pit'},
- {id:'server2',n:'Second server',p:2200,x:14.15,y:21.8,ic:'person',req:'runner3',d:'A helper for the second counter'},
- {id:'expand3',n:'Expand to the cove',p:4000,x:5.6,y:26.7,ic:'expand',req:'server2',d:'Opens the smokehouse and the path to Drift Bay'},
- {id:'hole4',n:'Cove dock',p:3000,x:2.3,y:30.5,ic:'fish',req:'expand3',d:'A fourth dock full of fish'},
- {id:'grill4',n:'Smokehouse grill',p:4000,x:6,y:30.5,ic:'flame',req:'hole4',d:'Cooks four fish at once'},
- {id:'tower',n:'Watchtower',p:3000,x:14.15,y:32.35,ic:'tower',req:'expand3',d:'A second guard, and visitors anger 40% slower'},
- {id:'server4',n:'Smokehouse server',p:3200,x:14.15,y:29.75,ic:'person',req:'grill4',d:'Carries cooked fish from the south grills to the counter'},
- {id:'runner4',n:'Fourth runner',p:3500,x:4.6,y:33.4,ic:'person',req:'grill4',d:'A helper for the smokehouse'},
- {id:'lighthouse',n:'Lighthouse',p:10000,x:2.2,y:34.6,ic:'light',req:'runner4',d:'Opens storm rescues and helps unlock the ridge'},
- {id:'expand4',n:'Drift Bay',p:4800,x:14.15,y:34.85,ic:'expand',req:'expand3',d:'Open the market, bunkhouse and radio projects'},
- {id:'market',n:'Fish market',p:3200,x:2.2,y:38.7,ic:'counter',req:'expand4',color:'#137879',d:'Unlock a 12-fish export order for $1,600'},
- {id:'bunks',n:'Bunkhouse',p:5100,x:13.9,y:38.65,ic:'person',req:'expand4',color:'#903537',d:'Add a third hire slot, one per role'},
- {id:'radio',n:'Radio station',p:5900,x:2.2,y:42,ic:'tower',req:'expand4',color:'#275682',d:'Open the radio relay and link to the lighthouse'},
- {id:'expand5',n:'Aurora Ridge',p:8800,x:14.15,y:42.3,ic:'expand',req:'radio',also:'lighthouse',d:'Open the high pass and mountain rescue base'},
- {id:'lab',n:'Weather station',p:6500,x:2.2,y:46,ic:'tower',req:'expand5',color:'#325766',d:'Open a timed weather survey for $2,000'},
- {id:'clinic',n:'Field hospital',p:7200,x:13.9,y:46,ic:'shield',req:'expand5',color:'#a63530',d:'A medical supply run pays $2,200'},
- {id:'rescue',n:'Rescue base',p:14000,x:6,y:50,ic:'light',req:'clinic',also:'lab',color:'#b65b17',d:'Launch the final evacuation from Shore jobs'}
+ {id:'runner3',n:'Third runner',p:2700,x:3.3,y:25.2,ic:'person',req:'counter2',d:'A helper for the fire pit'},
+ {id:'server2',n:'Second server',p:3300,x:14.15,y:21.8,ic:'person',req:'runner3',d:'A helper for the second counter'},
+ {id:'expand3',n:'Expand to the cove',p:6000,x:5.6,y:26.7,ic:'expand',req:'server2',d:'Opens the smokehouse and the path to Drift Bay'},
+ {id:'hole4',n:'Cove dock',p:4500,x:2.3,y:30.5,ic:'fish',req:'expand3',d:'A fourth dock full of fish'},
+ {id:'grill4',n:'Smokehouse grill',p:6000,x:6,y:30.5,ic:'flame',req:'hole4',d:'Cooks four fish at once'},
+ {id:'tower',n:'Watchtower',p:4500,x:14.15,y:32.35,ic:'tower',req:'expand3',d:'A second guard, and visitors anger 40% slower'},
+ {id:'server4',n:'Smokehouse server',p:4800,x:14.15,y:29.75,ic:'person',req:'grill4',d:'Carries cooked fish from the south grills to the counter'},
+ {id:'runner4',n:'Fourth runner',p:5200,x:4.6,y:33.4,ic:'person',req:'grill4',d:'A helper for the smokehouse'},
+ {id:'lighthouse',n:'Lighthouse',p:15000,x:2.2,y:34.6,ic:'light',req:'runner4',d:'Opens storm rescues and helps unlock the ridge'},
+ {id:'expand4',n:'Drift Bay',p:7200,x:14.15,y:34.85,ic:'expand',req:'expand3',d:'Open the market, bunkhouse and radio projects'},
+ {id:'market',n:'Fish market',p:4800,x:2.2,y:38.7,ic:'counter',req:'expand4',color:'#137879',d:'Unlock a 12-fish export order for $1,600'},
+ {id:'bunks',n:'Bunkhouse',p:7600,x:13.9,y:38.65,ic:'person',req:'expand4',color:'#903537',d:'Add a third hire slot, one per role'},
+ {id:'radio',n:'Radio station',p:8800,x:2.2,y:42,ic:'tower',req:'expand4',color:'#275682',d:'Open the radio relay and link to the lighthouse'},
+ {id:'expand5',n:'Aurora Ridge',p:13000,x:14.15,y:42.3,ic:'expand',req:'radio',also:'lighthouse',d:'Open the high pass and mountain rescue base'},
+ {id:'lab',n:'Weather station',p:9800,x:2.2,y:46,ic:'tower',req:'expand5',color:'#325766',d:'Open a timed weather survey for $2,000'},
+ {id:'clinic',n:'Field hospital',p:10800,x:13.9,y:46,ic:'shield',req:'expand5',color:'#a63530',d:'A medical supply run pays $2,200'},
+ {id:'rescue',n:'Rescue base',p:21000,x:6,y:50,ic:'light',req:'clinic',also:'lab',color:'#b65b17',d:'Launch the final evacuation from Shore jobs'}
 
 ];
 const PM=Object.fromEntries(PADS.map(p=>[p.id,p]));
 const SRC=[
- {x:2.2,y:2,cr:[.4,1.3,1.4,2.7],py:2,need:'',up:[1.35,4.7],rn:'boat',pb:50},
- {x:2.3,y:14.5,cr:[.4,13.8,1.4,15.2],py:14.5,need:'hole2',up:[1,16.4],pb:250},
- {x:2.3,y:22.5,cr:[.4,21.8,1.4,23.2],py:22.5,need:'hole3',up:[1,24.4],pb:500},
- {x:2.3,y:30.5,cr:[.4,29.8,1.4,31.2],py:30.5,need:'hole4',up:[1,32.4],pb:1000}];
+ {x:2.2,y:2,cr:[.4,1.3,1.4,2.7],py:2,need:'',up:[1.35,4.7],rn:'boat',pb:65},
+ {x:2.3,y:14.5,cr:[.4,13.8,1.4,15.2],py:14.5,need:'hole2',up:[1,16.4],pb:325},
+ {x:2.3,y:22.5,cr:[.4,21.8,1.4,23.2],py:22.5,need:'hole3',up:[1,24.4],pb:650},
+ {x:2.3,y:30.5,cr:[.4,29.8,1.4,31.2],py:30.5,need:'hole4',up:[1,32.4],pb:1300}];
 const GR=[
- {x0:5,y0:1.3,x1:7,y1:3.7,in:[4,2.5],out:[8,2.5],need:'',base:1,pb:60,rp:[6,5.2],rn:'spit2'},
- {x0:5,y0:13.3,x1:7,y1:15.7,in:[4,14.5],out:[8,14.5],need:'grill2',base:3,pb:300,rp:[6,12.4]},
- {x0:5,y0:21.3,x1:7,y1:23.7,in:[4,22.5],out:[8,22.5],need:'grill3',base:3,pb:600,rp:[6,20.4]},
- {x0:5,y0:29.3,x1:7,y1:31.7,in:[4,30.5],out:[8,30.5],need:'grill4',base:4,pb:1200,rp:[6,28.4]}];
+ {x0:5,y0:1.3,x1:7,y1:3.7,in:[4,2.5],out:[8,2.5],need:'',base:1,pb:80,rp:[6,5.2],rn:'spit2'},
+ {x0:5,y0:13.3,x1:7,y1:15.7,in:[4,14.5],out:[8,14.5],need:'grill2',base:3,pb:390,rp:[6,12.4]},
+ {x0:5,y0:21.3,x1:7,y1:23.7,in:[4,22.5],out:[8,22.5],need:'grill3',base:3,pb:780,rp:[6,20.4]},
+ {x0:5,y0:29.3,x1:7,y1:31.7,in:[4,30.5],out:[8,30.5],need:'grill4',base:4,pb:1560,rp:[6,28.4]}];
 const serverSpawn=[0,1,1,3],grillWait=Array(GR.length+1).fill(0),GH=[[PM.guard.x-.8,PM.guard.y+.7],[PM.tower.x-.8,PM.tower.y+.8]];
 const BOAT=[-3.3,5.2];
 const SUSHI_SOURCE=GR.length,SUSHI_DEST=CT.length;
@@ -298,12 +299,12 @@ const BINS=[[2.6,9.8,12],[1.2,18.8,20],[1.2,26.6,28],[7.6,34.4,36]];
 const UPS=[
  {id:'cap',n:'Bigger arms',d:l=>`Carry ${6+2*l} items`,c:l=>Math.round(40*1.55**l),max:10,ic:'steak'},
  {id:'spd',n:'Warm boots',d:l=>`Walk speed +${Math.round(8.3*l)}%`,c:l=>Math.round(50*1.55**l),max:8,ic:'boot'},
- {id:'price',n:'Better recipe',d:l=>`$${5+2*l} per fish`,c:l=>Math.round(80*1.6**l),max:10,ic:'bill'},
- {id:'help',n:'Train helpers',d:l=>`Helpers carry ${3+l} and walk +${10*l}%`,c:l=>Math.round(120*1.6**l),max:8,ic:'person'}
+ {id:'price',n:'Better recipe',d:l=>`$${5+l} per fish`,c:l=>Math.round(80*1.6**l),max:10,ic:'bill'},
+ {id:'help',n:'Train helpers',d:l=>`Helpers carry ${3+l} and walk +${10*l}%`,c:l=>Math.round(150*1.7**l),max:8,ic:'person'}
 ];
 const CC=[['#4f86c6','#3d6fa8'],['#e2b23a','#c99a28'],['#7c63b8','#6550a0'],['#5aa36a','#468a55'],['#d97a3a','#bd6328'],['#c95c8a','#ad4873'],['#3fa3b0','#2f8893']];
 
-const fresh=()=>({v:1,sushi:freshSushi(),recovery:{},bearRaid:null,evacPack:null,winter:null,relaxed:false,clock:0,day:1,heat:0,job:-1,step:0,timer:0,done:[],wins:0,sound:false,money:0,cash:[0,0],un:{},paid:{},up:{cap:0,spd:0,price:0,help:0},src:[6,0,0,0],gin:[0,0,0,0],gout:[0,0,0,0],gl:[1,3,3,4],dl:[1,1,1,1],brk:[0,0,0,0],ctr:[0,0],anger:0,lvl:1,lp:{serve:0,earn:0,events:0,build:0},hire:{run:0,srv:0,grd:0},px:4.2,py:5,stack:[],lh:false,lhs:false,moved:false,earned:0,saved:0});
+const fresh=()=>({v:1,season:false,sushi:freshSushi(),recovery:{},bearRaid:null,evacPack:null,winter:null,relaxed:false,clock:0,day:1,heat:0,job:-1,step:0,timer:0,done:[],wins:0,sound:false,money:0,cash:[0,0],un:{},paid:{},up:{cap:0,spd:0,price:0,help:0},src:[6,0,0,0],gin:[0,0,0,0],gout:[0,0,0,0],gl:[1,3,3,4],dl:[1,1,1,1],brk:[0,0,0,0],ctr:[0,0],anger:0,lvl:1,lp:{serve:0,earn:0,events:0,build:0},hire:{run:0,srv:0,grd:0},px:4.2,py:5,stack:[],lh:false,lhs:false,moved:false,earned:0,saved:0});
 function norm(d){
  const f=fresh(),o={...f,...d};
  for(const k of ['un','paid','up','lp','hire'])o[k]={...f[k],...(d[k]||{})};
@@ -318,6 +319,7 @@ function norm(d){
  o.sushi.elapsed=clamp(num(o.sushi.elapsed,0),0,SUSHI.seconds);
  o.sushi.next=clamp(Math.floor(num(o.sushi.next,0)),0,3);
  o.sushi.open=!!(o.sushi.open||o.sushi.stock);
+ o.season=d.season??!!o.un.boat;
  o.recovery=Object.fromEntries(Object.entries(d.recovery||{}).filter(([,seconds])=>Number.isFinite(seconds)&&seconds>0));
  const raid=d.bearRaid;
  o.bearRaid=raid?.targetKey&&['warn','in','hunt','pin','drag'].includes(raid.st)?{...raid}:null;
@@ -338,7 +340,7 @@ const built=()=>PADS.reduce((a,p)=>a+(G.un[p.id]?1:0),0);
 const Ymax=()=>has('expand5')?52:has('expand4')?44:has('expand3')?36:has('expand2')?28:has('expand')?20:12;
 const cap=()=>6+2*G.up.cap;
 const spd=()=>4.2*(1+.083*G.up.spd)*(ev.type==='blizzard'?(sheltered()?1:has('heater')?.8:.6):1);
-const price=()=>5+2*G.up.price;
+const price=()=>5+G.up.price;
 const hcap=()=>3+G.up.help;
 const hspd=()=>(chilly()?.82:1)*2.6*(1+.1*G.up.help)*(ev.type==='blizzard'?.75:1);
 const srcOn=i=>!SRC[i].need||has(SRC[i].need);
@@ -351,7 +353,7 @@ const scap=i=>16+4*(G.dl[i]-1);
 const gRate=i=>slots(i)/cookT(i);
 const kcap=()=>{let g=0,d=0;for(let i=0;i<4;i++){if(grOn(i)&&!G.brk[i])g+=gRate(i);if(srcOn(i))d+=1/srate(i)}return Math.min(g,d)};
 const dFac=()=>Math.min(1.14,.8+.03*(lvl()-1)+(has('heater')?.04:0)+(has('furnace')?.1:0));
-const demand=()=>Math.max(.15,Math.min(kcap()*dFac(),Math.max(survival()?Math.max(.45,G.winter.goal/DAY*1.32):.35,soldR*1.12+.3)));
+const demand=()=>Math.max(.15,Math.min(kcap()*dFac(),Math.max(survival()?Math.max(.5,G.winter.goal/DAY*1.2):.4,soldR*1.18+.4)));
 const avgWant=()=>(1+wantMax())/2;
 const gSize=()=>Math.min(7,1+Math.floor(Math.random()*3)+Math.floor(built()/5));
 const QMAX=12;
@@ -360,8 +362,8 @@ const VISITOR_TRAIL_END=queueX(QMAX+2);
 const lanes=k=>has('line2')?[CT[k].qy-.75,CT[k].qy+.75]:[CT[k].qy];
 const laneY=c=>{const L=lanes(c.k);return L[Math.min(c.l||0,L.length-1)]};
 const wantMax=()=>Math.min(6,2+Math.floor(built()/3)+Math.floor((lvl()-1)/3));
-const patMax=()=>(survival()?(G.winter.storm?.7:.88):1)*(has('tea')?1.4:1)*Math.max(24,40-.6*built())*Math.max(.75,1-.025*(lvl()-1));
-const angerHit=()=>(survival()?14:10)*(has('tower')?.6:1)*(1+.04*(lvl()-1));
+const patMax=()=>(survival()?(G.winter.storm?.72:.85):1)*(has('tea')?1.3:1)*Math.max(18,32-.5*built())*Math.max(.72,1-.025*(lvl()-1));
+const angerHit=()=>(survival()?12:11)*(has('tower')?.6:1)*(1+.05*(lvl()-1));
 const avail=()=>PADS.filter(p=>!G.un[p.id]&&(!p.req||G.un[p.req])&&(!p.also||G.un[p.also]));
 const nextPad=()=>{const a=avail();return a.find(p=>p.id.startsWith('expand'))||a.sort((x,y)=>x.p-y.p)[0]};
 const rpads=()=>GR.map((r,i)=>{const L=G.gl[i];if(!has(r.rn||r.need)||L>=10)return null;return {id:'g'+i,gi:i,x:r.rp[0],y:r.rp[1],ic:'grillup',p:Math.round(r.pb*1.6**(L-(i?r.base:2))),n:`Upgrade grill · Lv ${L+1}`,d:`${Math.min(6,L+1)} fish at once, ${15*L}% faster`}}).concat(SRC.map((r,i)=>{const L=G.dl[i];if(!has(r.rn||r.need)||L>=10)return null;return {id:'d'+i,di:i,x:r.up[0],y:r.up[1],ic:'dockup',p:Math.round(r.pb*1.6**(L-1)),n:`Upgrade dock · Lv ${L+1}`,d:`Fish ${20*L}% faster, holds ${16+4*L}`}})).filter(Boolean);
@@ -789,22 +791,26 @@ function unlock(p){
  if((p.id==='radio'||p.id==='lighthouse')&&has('radio')&&has('lighthouse'))toast('Aurora Ridge is open for construction');
  const h=HDEF.find(d=>d[0]===p.id);if(h)help.push(mkH(h[1],h[2]));
  if(p.id==='boat'){
-  if(!G.relaxed){startShift();toast('Survival · Sell '+G.winter.goal+' fish by dawn. Tap the forecast for rules.')}
   showRules();
+ }
+ if(p.id==='runner'&&!seasonOn()){
+  $('winO').hidden=false;
  }
  if(p.id==='sushi')toast('Sushi table open · Bring raw fish to the blue mat');
  if(p.id==='spit2')G.gl[0]=Math.max(G.gl[0],2);
  if(p.id.startsWith('expand')||p.id==='counter2')buildFence();
  if(p.id==='lighthouse')G.lh=true;
  if(p.id==='furnace')fireGuide=false;
- if(jobs.some(j=>j.key===p.id))toast('New shore job · Tap the forecast');
+ if(seasonOn()&&jobs.some(j=>j.key===p.id))toast('New shore job · Tap the forecast');
  chime(330,494,660);
  save();
 }
+function turnTo(o,a,dt){if(o.hd===undefined){o.hd=a;return}const d=((a-o.hd)%6.2832+9.4248)%6.2832-3.1416;o.hd+=d*Math.min(1,dt*11)}
+const heading=o=>o.hd??(o.face||1)*1.57;
 function moveTo(o,tx,ty,sp,dt){
  const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);
  if(d<.06){o.mv=false;return true}
- const st=Math.min(d,sp*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.mv=true;o.ph+=dt*9;
+ const st=Math.min(d,sp*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.mv=true;o.ph+=dt*9;turnTo(o,Math.atan2(dx,-dy),dt);
  const sx=dx-dy;if(Math.abs(sx)>.05)o.face=sx<0?-1:1;return false;
 }
 function obst(){
@@ -829,7 +835,7 @@ function collide(){
   if(G.px>x0&&G.px<x1&&G.py>y0&&G.py<y1){const dl=G.px-x0,dr=x1-G.px,du=G.py-y0,dd=y1-G.py,m=Math.min(dl,dr,du,dd);if(m===dl)G.px=x0;else if(m===dr)G.px=x1;else if(m===du)G.py=y0;else G.py=y1}
  }
 }
-const sitePanels=['up','menu','hireS','lvS','journal','dec','ov','lvO','lost'];
+const sitePanels=['up','menu','hireS','lvS','journal','dec','ov','lvO','lost','winO'];
 const atSite=(site,radius=.63)=>Math.hypot(G.px-site.x,G.py-site.y)<=radius;
 const atBoard=()=>has('board')&&atSite(PM.board);
 let wasAtBoard=false;
@@ -914,7 +920,7 @@ function leaveQueue(c,angry=false){
 }
 function pay(c){
  if(survival())G.winter.sold+=c.want;
- let v=c.want*price()*(c.dish==='s'?2:1);if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;leaveQueue(c);G.earned+=v;G.anger=Math.max(0,G.anger-(survival()?2.5:4));
+ let v=c.want*price()*(c.dish==='s'?2:1);if(c.vip)v*=4;if(c.critic)v*=3;G.lp.serve++;G.lp.earn+=v;leaveQueue(c);G.earned+=v;G.anger=Math.max(0,G.anger-(survival()?2:3));
  const counter=CT[c.k];
  if(has(counter.cashierId)){G.money+=v;fly('$',[c.x,c.y,1.3],[...counter.till,1.26],.35)}
  else{G.cash[c.k]+=v;for(let q=0;q<Math.min(5,c.want+1);q++)fly('$',[c.x,c.y,1.3],[...counter.cash,.3],.32+q*.06)}
@@ -1111,8 +1117,8 @@ function updateBuyers(dt){
   const dish=c.dish||'c',pickup=c.st==='pickup',ct=CT[c.k],qk=c.k+'_'+(c.l||0);
   const idx=pickup?pockets[dish].indexOf(c):(qi[qk]=(qi[qk]??-1)+1);
   const y=pickup?ct.qy+(dish==='s'?1.85:-1.85):laneY(c);
-  const arrived=moveTo(c,queueX(idx),y,3,dt);
-  if(!calm)c.pat-=dt*(chilly()?(ev.type==='blizzard'?1.4:1.2):1)*(pickup||idx<2?1:idx<4?.6:.3);
+  const arrived=moveTo(c,queueX(idx),y,3,dt);if(arrived)turnTo(c,-1.5708,dt);
+  if(!calm)c.pat-=dt*(chilly()?(ev.type==='blizzard'?1.4:1.2):1)*(pickup||idx<2?1:idx<4?.7:.4);
   if(c.pat<=0){
    leaveQueue(c,true);addAnger(angerHit()*(c.vip?2.5:c.critic?3:c.rush?.5:1));
    if((c.vip||c.critic)&&ev.ref===c)endEvent(false);
@@ -1317,7 +1323,7 @@ function goals(l){const a=[{k:'serve',n:15+12*l,t:'Serve visitors'},{k:'earn',n:
 function lvProg(){const gs=goals(lvl());return gs.reduce((a,g)=>a+Math.min(1,(G.lp[g.k]||0)/g.n),0)/gs.length}
 function levelCheck(){
  if(!$('lvO').hidden)return;const gs=goals(lvl());if(!gs.every(g=>(G.lp[g.k]||0)>=g.n))return;
- const r=Math.round(80*lvl()*1.4**(lvl()-1)/10)*10;G.money+=r;G.lvl++;G.lp={serve:0,earn:0,events:0,build:0};
+ const r=Math.round(50*lvl()*1.3**(lvl()-1)/10)*10;G.money+=r;G.lvl++;G.lp={serve:0,earn:0,events:0,build:0};
  const nw=Object.keys(EVL).filter(k=>EVL[k]===lvl()).map(k=>EVN[k]);
  $('lvOT').textContent=`Level ${lvl()}!`;$('lvOP').textContent=`You earned $${fmt(r)}. From now on visitors want a bit more fish and wait a little less.`+(nw.length?` New challenges: ${nw.join(' and ')}.`:'');
  $('lvO').hidden=false;burst(G.px,G.py);lvH='';save();
@@ -1421,7 +1427,7 @@ function update(dt){
  }
  updateBuyers(dt);
  if(!riot.on&&G.anger>=100)startRiot();
- if(!riot.on){G.anger=Math.max(0,G.anger-(survival()?.35:.8)*dt);if(G.anger>=70&&!warned){warned=true;toast('Visitors are getting angry!',1)}if(G.anger<55)warned=false}
+ if(!riot.on){G.anger=Math.max(0,G.anger-(survival()?.3:.55)*dt);if(G.anger>=70&&!warned){warned=true;toast('Visitors are getting angry!',1)}if(G.anger<55)warned=false}
  riotStep(dt);
  evUpdate(dt);
  planServers(dt);
@@ -1436,16 +1442,18 @@ function update(dt){
 }
 
 /* A winter day has fixed goals. Extra construction raises tomorrow's quota only. */
-const survival=()=>has('boat')&&!G.relaxed&&!!G.winter;
+const seasonOn=()=>!!G.season;
+const survival=()=>seasonOn()&&!G.relaxed&&!!G.winter;
 function startShift(){
  const grills=GR.filter((_,i)=>grOn(i)).length;
  const storm=G.day%3===0;
- const base=40+Math.min(38,7*(G.day-1))+78*(grills-1)+(ctOn(1)?32:0)+(has('expand4')?38:0)+(has('expand5')?38:0);
+ const base=45+Math.min(80,12*(G.day-1))+100*(grills-1)+(ctOn(1)?45:0)+(has('expand4')?50:0)+(has('expand5')?50:0);
  const quota=G.day===1?0:has('expand4')?3:has('expand2')?2:1;
  // Rotate among the three most advanced jobs available at dawn.
  const pool=jobs.map((j,i)=>i).filter(i=>has(jobs[i].key)).slice(-3).reverse();
  const priority=storm?pool[(G.day/3-1)%pool.length]:-1;
- const goal=Math.round(base*(storm?1.25:1));
+ // Never far below what the camp managed yesterday.
+ const goal=Math.round(Math.max(base*(storm?1.25:1),(G.lastSold||0)*(storm?.95:.9)));
  G.winter={morale:G.winter?.morale??3,goal,sold:0,riot:false,bearSeen:!!G.bearRaid,workerLost:false,storm,quota,priority,job:quota>0,closed:false};
  // Snapshot only serializable camp data, never a previous checkpoint.
  const {morning,...data}=G;
@@ -1465,13 +1473,14 @@ function risks(){
  return miss;
 }
 function closeShift(){
- const w=G.winter,miss=risks(),before=w.morale;
+ const w=G.winter,miss=risks(),before=w.morale;G.lastSold=w.sold;
  w.morale=clamp(before+(miss.length?-miss.length:1),0,3);
  if(!w.morale){
   w.closed=true;showLoss();save();return false;
  }
  const result=miss.length?miss.join(' · ')+' (−'+miss.length+')':before<3?'Strong day · +1 morale':'All goals met';
  toast('Day '+G.day+' · '+result,!!miss.length);
+ if(w.sold<w.goal&&has('board')&&G.up.help<8)setTimeout(()=>toast('Tip · Train helpers at the upgrade board so your crew carries more fish'),1400);
  return true;
 }
 function showLoss(){
@@ -1480,7 +1489,7 @@ function showLoss(){
  $('lossWhy').textContent=risks().join(' · ');
  $('lossStats').textContent='Survived '+(G.day-1)+' nights · '+built()+' buildings · Level '+lvl();
  $('retryDay').textContent='Retry day '+G.day;
- for(const id of ['menu','up','lvS','hireS','journal','dec','lvO','ov'])$(id).hidden=true;
+ for(const id of ['menu','up','lvS','hireS','journal','dec','lvO','ov','winO'])$(id).hidden=true;
  $('toasts').textContent='';
  $('lost').hidden=false;
 }
@@ -1494,13 +1503,13 @@ function resumeWinter(relaxed){
 $('retryDay').onclick=()=>resumeWinter(false);
 $('retire').onclick=()=>resumeWinter(true);
 $('ruleset').onclick=()=>{
- if(has('boat'))return;
+ if(seasonOn())return;
  G.relaxed=!G.relaxed;showRules();save();
 };
 function showRules(){
- $('ruleset').disabled=has('boat');
+ $('ruleset').disabled=seasonOn();
  $('ruleset').textContent=G.relaxed?'Relaxed · No losses':'Survival · 3 morale';
- $('ruleHelp').textContent=has('boat')?'Mode locked for this camp. Tap the forecast to see daily goals and shore jobs.':'Tap to change modes before building the fishing boat. Survival starts with the boat. Meet the fish target, avoid riots and complete daily jobs from day 2. The south shore requires two jobs and Drift Bay requires three. Every third day includes a required job and less patient visitors.';
+ $('ruleHelp').textContent=seasonOn()?'Mode locked for this camp. Tap the forecast to see daily goals and shore jobs.':'Winter arrives once you build your first fish runner, and you can choose the mode then. Meet the fish target, avoid riots and complete daily jobs from day 2. The south shore requires two jobs and Drift Bay requires three. Every third day includes a required job and less patient visitors.';
 }
 function shiftHud(){
  const el=$('shift');
@@ -1514,9 +1523,9 @@ function shiftHud(){
  const summary=w.morale+'/3 morale  ·  '+w.sold+'/'+w.goal+' fish  ·  '+jobText;
  if(el.textContent!==summary)el.textContent=summary;
  const danger=miss>=w.morale;
- $('weather').classList.toggle('danger',danger);
+ $('weather').classList.toggle('danger',danger&&G.clock>=90);
  $('weather').classList.toggle('safe',!miss);
- const desc=miss?(danger?'Closure risk':'−'+miss+' morale'):'Goals met';
+ const desc=!miss?'Goals met':G.clock<90?'Goals open':danger?'Closure risk':'−'+miss+' morale';
  const temp=ev.type==='blizzard'?'−35°':night()?'−24°':'−5°';
  const forecast=(w.storm?'Storm ':'Day ')+G.day+' · '+temp+' · '+remaining+'s to dawn · '+desc;
  if($('sky').textContent!==forecast)$('sky').textContent=forecast;
@@ -1537,7 +1546,7 @@ const jobs=[
  {key:'rescue',name:'Aurora evacuation',pay:3500,route:[[6,48],[4.2,42],[4.5,34.6],[6,20.6],[4.6,8.2],[12.25,46],[6,48]],limit:27,labels:['Launch','Radio','Lighthouse','Harbour','Rescue','Hospital','Return'],desc:'Pack rations at South Serve before launch. Then follow the signals, deliver the survivors to the hospital and return in 27 seconds.'}
 ];
 let tending=0,standing=0,fireGuide=false;
-const night=()=>has('boat')&&G.clock>=85;
+const night=()=>seasonOn()&&G.clock>=85;
 const cold=()=>night()||ev.type==='blizzard';
 const sheltered=()=>G.heat>0||has('furnace');
 const chilly=()=>cold()&&!sheltered()&&!has('heater');
@@ -1600,7 +1609,7 @@ function finishJob(j){
  burst(G.px,G.py);chime(523,660,784);toast(j.name+' complete! +$'+j.pay);save();
 }
 function coastStep(dt){
- if(!has('boat'))return;
+ if(!seasonOn())return;
  G.clock+=dt;G.heat=Math.max(0,G.heat-dt);
  if(G.clock>=DAY){
   if(survival()&&!closeShift())return;
@@ -1638,7 +1647,7 @@ function coastStep(dt){
  else if(!j.fish){burst(G.px,G.py);chime(440+80*G.step)}
 }
 function coastDraw(){
- if(!has('boat'))return;
+ if(!seasonOn())return;
  const dusk=clamp(Math.min((G.clock-73)/12,(DAY-G.clock)/9),0,1);
  if(dusk){g.fillStyle='rgba(21,28,96,'+dusk*.36+')';g.fillRect(0,0,W,H)}
  function marker(pt,label,color,progress){
@@ -1656,7 +1665,7 @@ function coastDraw(){
  else if(j)marker(j.route[j.fish?0:G.step],j.fish?G.step+'/'+j.fish:j.key==='expand'?'Trout':'◆','#087e85',standing/(j.fish?.14:j.key==='expand'?1.5:.35));
 }
 function coastHud(){
- const btn=$('weather');btn.hidden=!has('boat');if(btn.hidden)return;
+ const btn=$('weather');btn.hidden=!seasonOn();if(btn.hidden)return;
  const j=job(),left=Math.ceil((night()?DAY:85)-G.clock);
  const forecast='Day '+G.day+' · '+(ev.type==='blizzard'?'−35°':night()?'−24°':'−5°')+' · '+(night()?'Dawn':'Night')+' in '+left+'s';
  const status=has('furnace')?'Furnace':G.heat?'Warm '+Math.ceil(G.heat)+'s':has('heater')?'Brazier':chilly()?'Cold':'Calm';
@@ -1923,7 +1932,7 @@ function hud(){
   const k=t+a+b;if(k!==lastEvK){lastEvK=k;$('evt').textContent=a;$('evs').textContent=b;e.className='pill ev '+t}e.hidden=false}
  else if(!e.hidden){e.hidden=true;lastEvK=''}
  const lp=Math.round(lvProg()*100),lk=lvl()+'|'+lp;if(lk!==lastLv){lastLv=lk;$('lvN').textContent='Lv '+lvl();$('lvP').style.width=lp+'%'}
- if(!$('lvS').hidden){const gs=goals(lvl()),h=gs.map(g=>{const v=Math.min(g.n,Math.floor(G.lp[g.k]||0));return `<div class="gr"><b><span>${g.t}</span><span>${g.k==='earn'?'$'+fmt(v)+' / $'+fmt(g.n):v+' / '+g.n}</span></b><div class="gbar"><i style="width:${v/g.n*100}%"></i></div></div>`}).join('')+`<p class="note">Reach all three goals to level up and win a cash reward. Every level makes visitors faster, hungrier and less patient, and events come more often${lvl()<5?'. New challenges unlock up to level 5':''}.</p><p class="note">Challenges so far: ${Object.keys(EVL).filter(k=>EVL[k]<=lvl()).map(k=>EVN[k]).join(', ')}.</p>`;if(h!==lvH){lvH=h;$('lvL').innerHTML=h;$('lvT').textContent='Level '+lvl()}}
+ if(!$('lvS').hidden){const gs=goals(lvl()),h=gs.map(g=>{const v=Math.min(g.n,Math.floor(G.lp[g.k]||0));return `<div class="gr"><b><span>${g.t}</span><span>${g.k==='earn'?'$'+fmt(v)+' / $'+fmt(g.n):v+' / '+g.n}</span></b><div class="gbar"><i style="width:${v/g.n*100}%"></i></div></div>`}).join('')+`<p class="note">Reach all three goals to level up and win a cash reward. Every level makes visitors hungrier and less patient, and events come more often${lvl()<5?'. New challenges unlock up to level 5':''}.</p><p class="note">Challenges so far: ${Object.keys(EVL).filter(k=>EVL[k]<=lvl()).map(k=>EVN[k]).join(', ')}.</p>`;if(h!==lvH){lvH=h;$('lvL').innerHTML=h;$('lvT').textContent='Level '+lvl()}}
  if(!$('hireS').hidden){const h=HIRE.map(H=>{const n=G.hire[H.k]||0,c=H.c(n),tot=help.filter(x=>x.kind===H.k).length;return `<div class="ur"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#eef5f4"/><circle cx="22" cy="15" r="6" fill="${H.col}"/><path d="M10 34a12 12 0 0 1 24 0z" fill="${H.col}"/></svg><div><b>${H.n}s · ${tot-n} permanent · ${n} hired</b><small>${H.d}. Wage $${wageOf(H)} each.</small></div><span class="hb"><button class="btn" data-h="${H.k}"${n||hired(G)>=beds(G)||G.money<c?' disabled':''}>${n?'Hired':hired(G)>=beds(G)?'Full':'Hire $'+fmt(c)}</button>${n?`<button class="btn alt" data-f="${H.k}">Let one go</button>`:''}</span></div>`}).join('');if(h!==hireH){hireH=h;$('hireL').innerHTML=h}const medical=help.filter(h=>G.recovery[workerKey(h)]).map(h=>workerName(h)+' '+Math.ceil(G.recovery[workerKey(h)])+'s');
  const wt=(medical.length?'Recovering: '+medical.join(', ')+' · ':'')+hired(G)+'/'+beds(G)+' paid slots · '+(wages()?`Wages: $${wages()} every 30s · next payday in ${Math.ceil(payT)}s${unpaid?' · UNPAID, your hired crew has stopped':''}`:'No wages yet.');if($('wageL').textContent!==wt)$('wageL').textContent=wt}
  if(!$('up').hidden){
@@ -2703,18 +2712,18 @@ function makeWorld(B){
    for(let j=0;j<8;j++)box(-.48,.28,8.1+j*.25,1,.12,.224,wood);
    stock([-.48,9],'c',ev.got,.36);pad(SLED,'Sled '+ev.got+'/'+ev.need,'#366e94',2);
   }
-  if(has('boat')&&!has('furnace')){pad(FIRE,G.heat>39?'Warm':tending?'Stoking…':'Stoke','#b95725');fire(...FIRE,.85)}
+  if(seasonOn()&&!has('furnace')){pad(FIRE,G.heat>39?'Warm':tending?'Stoking…':'Stoke','#b95725');fire(...FIRE,.85)}
   const j=job();if(packingEvac())tag(CT[1].pad[0],1.8,CT[1].qy,'Pack · '+rationLabel(),'#92562b',3);
   else if(j)pad(j.route[j.fish?0:G.step],j.fish?G.step+'/'+j.fish:j.name,'#088c8e',3);
  }
  function actors(){
   person3(G.px,G.py,mode===1?yaw+walkAngle:walkAngle-.785,'#b43726',pl.mv,pl.ph,true,G.stack);
-  for(const h of help)if(!G.recovery[workerKey(h)])person3(h.x,h.y,h.face*1.57,h.kind==='run'?'#167765':h.kind==='srv'?'#df762d':'#334c80',h.mv,h.ph,false,h.stack);
+  for(const h of help)if(!G.recovery[workerKey(h)])person3(h.x,h.y,heading(h),h.kind==='run'?'#167765':h.kind==='srv'?'#df762d':'#334c80',h.mv,h.ph,false,h.stack);
   for(const q of cust){
-   if(mode===1&&between(q.x,q.y))continue;person3(q.x,q.y,q.face*1.57,q.coat,q.mv,q.ph,false,Array(q.got||0).fill(q.dish||'c'));
+   if(mode===1&&between(q.x,q.y))continue;person3(q.x,q.y,heading(q),q.coat,q.mv,q.ph,false,Array(q.got||0).fill(q.dish||'c'));
    if(q.vip)for(let i=-1;i<=1;i++)put(cones,q.x+i*.09,1.53,q.y,.074,.21,.075,gold);
   }
-  for(const r of riots)if(r.wait<=0){person3(r.x,r.y,0,'#8e2c29',true,T*9,false,r.loot.f?Array(Math.min(8,r.loot.f)).fill('c'):Array(Math.min(6,Math.ceil(r.loot.m/5))).fill('$'));if(r.st!=='act'&&r.st!=='flee')tag(r.x,1.85,r.y,'Riot!','#b12a21',3)}
+  for(const r of riots)if(r.wait<=0){person3(r.x,r.y,heading(r),'#8e2c29',true,T*9,false,r.loot.f?Array(Math.min(8,r.loot.f)).fill('c'):Array(Math.min(6,Math.ceil(r.loot.m/5))).fill('$'));if(r.st!=='act'&&r.st!=='flee')tag(r.x,1.85,r.y,'Riot!','#b12a21',3)}
   if(bear){
    const {x,y:z,angle:a}=bear,cs=Math.cos(a),sn=Math.sin(a);
    bearTracks((u,v,r)=>orb(u,.022,v,r,.015,r*.82,'#75685f'));
@@ -2925,7 +2934,7 @@ function makeWorld(B){
   }
   cam.updateProjectionMatrix();cam.updateMatrixWorld();
   sky.position.copy(cam.position);
-  const k=has('boat')?clamp(Math.min((G.clock-73)/12,(DAY-G.clock)/9),0,1):0;
+  const k=seasonOn()?clamp(Math.min((G.clock-73)/12,(DAY-G.clock)/9),0,1):0;
   sky.material.uniforms.dusk.value=k;
   clock.value=T;
   sun.intensity=2.2-k*1.9;skyLight.intensity=1.6-k*.72;
@@ -2986,6 +2995,13 @@ $('hireL').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(
 $('decY').addEventListener('click',()=>{if(ev.type==='strike'&&G.money>=ev.cost){G.money-=ev.cost;$('dec').hidden=true;last=performance.now();endEvent(true)}});
 $('decN').addEventListener('click',()=>{$('dec').hidden=true;last=performance.now();if(ev.type==='strike'){ev.on=true;ev.t=0;toast('The workers put down their tools!',1)}});
 $('lvOB').addEventListener('click',()=>{$('lvO').hidden=true;last=performance.now()});
+function beginWinter(relaxed){
+ $('winO').hidden=true;G.season=true;G.relaxed=relaxed;G.clock=0;G.day=1;G.done=[];
+ if(relaxed){G.winter=null;toast('Relaxed camp · Days and nights without goals')}
+ else{startShift();toast('Survival · Sell '+G.winter.goal+' fish before dawn. Tap the forecast for rules.')}
+ showRules();last=performance.now();save();
+}
+$('winS').onclick=()=>beginWinter(false);$('winR').onclick=()=>beginWinter(true);
 $('ovB').addEventListener('click',()=>{G.lhs=true;$('ov').hidden=true;save()});
 
 /* ---------- saving ---------- */
@@ -3010,12 +3026,13 @@ function reset(){
  $('lost').hidden=true;
  for(const id of ['up','hireS','lvS','menu'])$(id).hidden=true;
  key.u=key.d=key.l=key.r=0;joy.on=false;look=null;
- if(has('boat')&&!G.relaxed&&(!G.winter||!G.morning)){
+ if(seasonOn()&&!G.relaxed&&(!G.winter||!G.morning)){
   // A pre-Survival save gets a full day before its first assessment.
   if(!G.winter)G.clock=0;
   startShift();
  }
  showRules();
+ if(has('runner')&&!seasonOn())$('winO').hidden=false;
  if(G.crewCredit){toast('Crew limit · $'+fmt(G.crewCredit)+' refunded');delete G.crewCredit}
  $('steer').hidden=true;controlHint();
  tending=standing=0;fireGuide=false;$('journal').hidden=true;
@@ -3038,7 +3055,7 @@ const ro=new ResizeObserver(resize);ro.observe(cv);
 let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
- if(W){if(!document.hidden&&$('menu').hidden&&$('lost').hidden&&$('dec').hidden&&$('lvO').hidden&&$('journal').hidden&&$('ov').hidden)update(dt);
+ if(W){if(!document.hidden&&$('menu').hidden&&$('lost').hidden&&$('dec').hidden&&$('lvO').hidden&&$('winO').hidden&&$('journal').hidden&&$('ov').hidden)update(dt);
  if(world){
   try{world()}catch(err){
    console.error(err);world=null;mode=0;$('scene').hidden=true;$('camera').textContent='Explorer';
@@ -3056,7 +3073,7 @@ function start(d){
  setInterval(save,3000);setInterval(pushCloud,30000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){save();pushCloud()}else last=performance.now()});
  addEventListener('pagehide',save);
- if(location.protocol==='file:')window.__fc={dem:()=>[soldR,kcap(),demand(),cust.filter(ordering).length],get G(){return G},set:(x,y)=>{G.px=x;G.py=y},cust:()=>cust,help:()=>help,riots:()=>riots,riot,load:d=>{G=norm(d);reset()},ev:()=>ev,bear:()=>bear,gulls:()=>gulls,levelCheck,lvProg,hire,fire,payday,wages,unpaid:()=>unpaid,start:t=>{evT=0;lastEv='';const o=Math.random;Math.random=()=>0;try{startEvent()}finally{Math.random=o}if(t&&ev.type!==t){ev={type:null};}},force:t=>{lastEv='';ev={type:null};const o=Math.random;let tries=0;while(ev.type!==t&&tries<80){ev={type:null};bear=null;gulls=[];$('dec').hidden=true;startEvent();tries++}}};
+ if(location.protocol==='file:')window.__fc={obst:()=>obst(),pads:()=>PADS,dem:()=>[soldR,kcap(),demand(),cust.filter(ordering).length],get G(){return G},set:(x,y)=>{G.px=x;G.py=y},cust:()=>cust,help:()=>help,riots:()=>riots,riot,load:d=>{G=norm(d);reset()},ev:()=>ev,bear:()=>bear,gulls:()=>gulls,levelCheck,lvProg,hire,fire,payday,wages,unpaid:()=>unpaid,start:t=>{evT=0;lastEv='';const o=Math.random;Math.random=()=>0;try{startEvent()}finally{Math.random=o}if(t&&ev.type!==t){ev={type:null};}},force:t=>{lastEv='';ev={type:null};const o=Math.random;let tries=0;while(ev.type!==t&&tries<80){ev={type:null};bear=null;gulls=[];$('dec').hidden=true;startEvent();tries++}}};
  if(window.THREE){
   let view=0;
   try{const saved=localStorage.getItem(KEY+'-view');if(['0','1','2'].includes(saved))view=Number(saved)}catch{}
